@@ -1,0 +1,242 @@
+{
+  "info": {
+    "name": "SocietyManagement API (v1)",
+    "description": "Postman collection for the SocietyManagement NestJS backend API (/api/v1).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001/api/v1"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "societyId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (Email or Phone)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.accessToken) {",
+                  "    pm.collectionVariables.set('accessToken', data.accessToken);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"superadmin@societymanagement.example\",\n  \"password\": \"YOUR_PASSWORD\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Current User (Me)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Demo Requests",
+      "item": [
+        {
+          "name": "Submit Demo Request (Public)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactPerson\": \"Ramesh Sharma\",\n  \"societyName\": \"Acme Residency CHS\",\n  \"phone\": \"+91 98000 00000\",\n  \"email\": \"admin@acme.example\",\n  \"city\": \"Mumbai\",\n  \"unitsCount\": 120,\n  \"message\": \"Interested in automated maintenance billing.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/demo-requests",
+              "host": ["{{baseUrl}}"],
+              "path": ["demo-requests"]
+            }
+          }
+        },
+        {
+          "name": "List Demo Requests (Super Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/demo-requests",
+              "host": ["{{baseUrl}}"],
+              "path": ["demo-requests"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Societies",
+      "item": [
+        {
+          "name": "List Societies (Super Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/societies",
+              "host": ["{{baseUrl}}"],
+              "path": ["societies"]
+            }
+          }
+        },
+        {
+          "name": "Get Society by ID (Super Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/societies/{{societyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["societies", "{{societyId}}"]
+            }
+          }
+        },
+        {
+          "name": "Create Society (Super Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Acme Heights\",\n  \"code\": \"ACM-MUM\",\n  \"tagline\": \"Smart community living\",\n  \"address\": \"100 Link Road, Andheri West\",\n  \"city\": \"Mumbai\",\n  \"state\": \"Maharashtra\",\n  \"pincode\": \"400053\",\n  \"contactNumber\": \"+91 98000 11111\",\n  \"email\": \"office@acmeheights.example\",\n  \"currency\": \"INR\",\n  \"currencySymbol\": \"₹\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/societies",
+              "host": ["{{baseUrl}}"],
+              "path": ["societies"]
+            }
+          }
+        },
+        {
+          "name": "Update Society (Super Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Acme Heights CHS\",\n  \"status\": \"active\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/societies/{{societyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["societies", "{{societyId}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
