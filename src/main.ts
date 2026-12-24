@@ -9,8 +9,8 @@ async function bootstrap() {
     instrument: ObserveInstrument,
   });
 
-  // Prefix all REST routes under /api so frontend and reverse proxies have a single namespace.
-  app.setGlobalPrefix('api');
+  // Versioned global prefix so future breaking changes can ship under /api/v2.
+  app.setGlobalPrefix('api/v1');
 
   app.enableCors({
     origin: process.env.FRONTEND_URL ?? 'http://localhost:3000',
@@ -25,15 +25,15 @@ async function bootstrap() {
     }),
   );
 
-  // Swagger documentation available at /api/docs
+  // Swagger documentation available at /api/v1/docs
   const swaggerConfig = new DocumentBuilder()
     .setTitle('SocietyManagement API')
-    .setDescription('Multi-tenant society management REST API')
+    .setDescription('Multi-tenant society management REST API (v1)')
     .setVersion('1.0')
     .addBearerAuth()
     .build();
   const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('api/docs', app, document);
+  SwaggerModule.setup('api/v1/docs', app, document);
 
   await app.listen(process.env.PORT ?? 3001);
 }
