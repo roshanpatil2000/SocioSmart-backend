@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { ObserveModule } from './observe.js';
+import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { ObserveModule } from './observe.js';
       appKey: process.env.OBSERVE_APP_KEY,
       appSecret: process.env.OBSERVE_APP_SECRET,
     }),
+    PrismaModule,
   ],
   controllers: [AppController],
   providers: [AppService],
