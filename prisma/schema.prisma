@@ -89,14 +89,20 @@ model SocietySetting {
 }
 
 /// Audit trail for security-sensitive actions and administrative changes.
+/// Stores immutable actor/society snapshot fields alongside nullable FKs so
+/// historical attribution survives even if a user or society is later deleted.
 model ActivityLog {
-  id        Int      @id @default(autoincrement())
-  societyId Int?     @map("society_id")
-  userId    Int?     @map("user_id")
-  action    String   @db.VarChar(150)
-  details   String?  @db.Text
-  ipAddress String?  @map("ip_address") @db.VarChar(45)
-  createdAt DateTime @default(now()) @map("created_at")
+  id          Int      @id @default(autoincrement())
+  societyId   Int?     @map("society_id")
+  userId      Int?     @map("user_id")
+  societyCode String?  @map("society_code") @db.VarChar(50)
+  societyName String?  @map("society_name") @db.VarChar(150)
+  actorEmail  String?  @map("actor_email") @db.VarChar(120)
+  actorName   String?  @map("actor_name") @db.VarChar(100)
+  action      String   @db.VarChar(150)
+  details     String?  @db.Text
+  ipAddress   String?  @map("ip_address") @db.VarChar(45)
+  createdAt   DateTime @default(now()) @map("created_at")
 
   society Society? @relation(fields: [societyId], references: [id], onDelete: SetNull)
   user    User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
