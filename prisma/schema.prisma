@@ -1,0 +1,112 @@
+// Prisma schema for SocietyManagement (societymanagement_db)
+// Kept completely separate from the legacy sociosmart_db database.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+/// System roles controlling access across platform, society, block, and resident portals.
+model Role {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @db.VarChar(50)
+  displayName String   @map("display_name") @db.VarChar(100)
+  description String?  @db.VarChar(255)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  users User[]
+
+  @@map("roles")
+}
+
+/// Top-level tenant representing a housing society.
+model Society {
+  id             Int      @id @default(autoincrement())
+  name           String   @db.VarChar(150)
+  code           String   @unique @db.VarChar(50)
+  tagline        String?  @db.VarChar(255)
+  logo           String?  @db.VarChar(255)
+  address        String   @db.Text
+  city           String   @db.VarChar(100)
+  state          String   @db.VarChar(100)
+  pincode        String   @db.VarChar(20)
+  contactNumber  String   @map("contact_number") @db.VarChar(30)
+  email          String   @db.VarChar(120)
+  currency       String   @default("INR") @db.VarChar(10)
+  currencySymbol String   @default("₹") @map("currency_symbol") @db.VarChar(5)
+  status         String   @default("active") @db.VarChar(20)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  users        User[]
+  settings     SocietySetting[]
+  activityLogs ActivityLog[]
+
+  @@map("societies")
+}
+
+/// Authenticated user account. societyId is NULL for platform-level Super Admins.
+model User {
+  id        Int       @id @default(autoincrement())
+  societyId Int?      @map("society_id")
+  roleId    Int       @map("role_id")
+  name      String    @db.VarChar(100)
+  email     String    @db.VarChar(120)
+  phone     String?   @db.VarChar(30)
+  password  String    @db.VarChar(255)
+  avatar    String?   @db.VarChar(255)
+  status    String    @default("active") @db.VarChar(20)
+  lastLogin DateTime? @map("last_login")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  society      Society?      @relation(fields: [societyId], references: [id], onDelete: Cascade)
+  role         Role          @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  activityLogs ActivityLog[]
+
+  @@unique([societyId, email], map: "idx_society_email")
+  @@index([phone], map: "idx_users_phone")
+  @@map("users")
+}
+
+/// Key-value configuration per society (feature flags, permission ceilings, branding).
+model SocietySetting {
+  id           Int      @id @default(autoincrement())
+  societyId    Int      @map("society_id")
+  settingKey   String   @map("setting_key") @db.VarChar(100)
+  settingValue String?  @map("setting_value") @db.Text
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  society Society @relation(fields: [societyId], references: [id], onDelete: Cascade)
+
+  @@unique([societyId, settingKey], map: "idx_society_setting")
+  @@map("society_settings")
+}
+
+/// Audit trail for security-sensitive actions and administrative changes.
+/// Stores immutable actor/society snapshot fields alongside nullable FKs so
+/// historical attribution survives even if a user or society is later deleted.
+model ActivityLog {
+  id          Int      @id @default(autoincrement())
+  societyId   Int?     @map("society_id")
+  userId      Int?     @map("user_id")
+  societyCode String?  @map("society_code") @db.VarChar(50)
+  societyName String?  @map("society_name") @db.VarChar(150)
+  actorEmail  String?  @map("actor_email") @db.VarChar(120)
+  actorName   String?  @map("actor_name") @db.VarChar(100)
+  action      String   @db.VarChar(150)
+  details     String?  @db.Text
+  ipAddress   String?  @map("ip_address") @db.VarChar(45)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  society Society? @relation(fields: [societyId], references: [id], onDelete: SetNull)
+  user    User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([societyId, createdAt], map: "idx_activity_society_created")
+  @@map("activity_logs")
+}
