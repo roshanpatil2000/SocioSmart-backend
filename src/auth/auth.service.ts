@@ -125,4 +125,29 @@ export class AuthService {
       },
     };
   }
+
+  async getProfile(userId: number): Promise<LoginResponse['user']> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: {
+        role: true,
+        society: true,
+      },
+    });
+
+    if (!user || user.status !== 'active') {
+      throw new UnauthorizedException('User account not found or inactive.');
+    }
+
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      role: user.role.name,
+      roleTitle: user.role.displayName,
+      societyId: user.societyId,
+      societyName: user.society?.name ?? null,
+    };
+  }
 }
