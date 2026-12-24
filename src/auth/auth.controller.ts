@@ -1,8 +1,28 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, Req } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import type { Request } from 'express';
-import { AuthService, type LoginResponse } from './auth.service.js';
+import {
+  AuthService,
+  type AuthUserPayload,
+  type LoginResponse,
+} from './auth.service.js';
+import { CurrentUser } from './decorators/current-user.decorator.js';
 import { LoginDto } from './dto/login.dto.js';
+import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -17,5 +37,17 @@ export class AuthController {
   @ApiResponse({ status: 409, description: 'Multiple accounts match the provided identifier.' })
   async login(@Body() dto: LoginDto, @Req() req: Request): Promise<LoginResponse> {
     return this.authService.login(dto, req.ip);
+  }
+
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get the currently authenticated user profile' })
+  @ApiResponse({ status: 200, description: 'Returns the active user profile.' })
+  @ApiResponse({ status: 401, description: 'Missing, invalid, or expired JWT.' })
+  async getMe(
+    @CurrentUser() user: AuthUserPayload,
+  ): Promise<LoginResponse['user']> {
+    return this.authService.getProfile(user.sub);
   }
 }
