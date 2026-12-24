@@ -6,6 +6,7 @@ import { RequestLoggerMiddleware } from './common/middleware/request-logger.midd
 import { DemoRequestsModule } from './demo-requests/demo-requests.module.js';
 import { ObserveModule } from './observe.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { SocietiesModule } from './societies/societies.module.js';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     PrismaModule,
     AuthModule,
     DemoRequestsModule,
+    SocietiesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
