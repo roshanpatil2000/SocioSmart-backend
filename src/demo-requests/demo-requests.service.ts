@@ -29,18 +29,25 @@ export class DemoRequestsService {
     });
 
     // Best-effort email delivery: never fail a saved demo request if SMTP errors.
-    const emailResults = await Promise.allSettled([
-      this.mailService.sendDemoAdminNotification(lead),
-      this.mailService.sendDemoRequesterConfirmation(lead),
-    ]);
+    // Send sequentially with a brief pause to stay within Mailtrap free-tier per-second limits.
+    try {
+      await this.mailService.sendDemoAdminNotification(lead);
+    } catch (error) {
+      this.logger.error(
+        `Failed to send admin demo request email for lead #${lead.id}`,
+        error,
+      );
+    }
 
-    for (const result of emailResults) {
-      if (result.status === 'rejected') {
-        this.logger.error(
-          `Failed to send demo request email for lead #${lead.id}`,
-          result.reason,
-        );
-      }
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+
+    try {
+      await this.mailService.sendDemoRequesterConfirmation(lead);
+    } catch (error) {
+      this.logger.error(
+        `Failed to send requester confirmation email for lead #${lead.id}`,
+        error,
+      );
     }
 
     return {
