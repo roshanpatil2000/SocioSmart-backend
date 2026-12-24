@@ -110,3 +110,30 @@ model ActivityLog {
   @@index([societyId, createdAt], map: "idx_activity_society_created")
   @@map("activity_logs")
 }
+
+enum DemoRequestStatus {
+  pending
+  contacted
+  scheduled
+  closed
+}
+
+/// Public demo inquiry submitted from the landing page.
+model DemoRequest {
+  id            Int               @id @default(autoincrement())
+  contactPerson String            @map("contact_person") @db.VarChar(100)
+  societyName   String            @map("society_name") @db.VarChar(150)
+  phone         String            @db.VarChar(25)
+  email         String            @db.VarChar(120)
+  unitsCount    Int               @default(0) @map("units_count")
+  city          String?           @db.VarChar(100)
+  message       String?           @db.Text
+  status        DemoRequestStatus @default(pending)
+  notes         String?           @db.Text
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+
+  @@index([status], map: "idx_demo_status")
+  @@index([createdAt], map: "idx_demo_created")
+  @@map("demo_requests")
+}
