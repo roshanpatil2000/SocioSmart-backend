@@ -1,9 +1,11 @@
 import { type MiddlewareConsumer, Module, type NestModule } from '@nestjs/common';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { RequestLoggerMiddleware } from './common/middleware/request-logger.middleware.js';
 import { DemoRequestsModule } from './demo-requests/demo-requests.module.js';
+import { MailModule } from './mail/mail.module.js';
 import { ObserveModule } from './observe.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { SocietiesModule } from './societies/societies.module.js';
@@ -19,6 +21,13 @@ import { SocietiesModule } from './societies/societies.module.js';
       appKey: process.env.OBSERVE_APP_KEY,
       appSecret: process.env.OBSERVE_APP_SECRET,
     }),
+    ThrottlerModule.forRoot([
+      {
+        ttl: 3_600_000,
+        limit: 5,
+      },
+    ]),
+    MailModule,
     PrismaModule,
     AuthModule,
     DemoRequestsModule,

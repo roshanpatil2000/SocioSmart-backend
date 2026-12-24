@@ -126,6 +126,37 @@
               "path": ["demo-requests"]
             }
           }
+        },
+        {
+          "name": "Update Demo Request (Super Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"contacted\",\n  \"notes\": \"Called and scheduled a walkthrough.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/demo-requests/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["demo-requests", "1"]
+            }
+          }
         }
       ]
     },
