@@ -7,7 +7,7 @@
   "license": "UNLICENSED",
   "type": "module",
   "prisma": {
-    "seed": "tsx prisma/seed.ts"
+    "seed": "tsx --env-file=.env prisma/seed.ts"
   },
   "scripts": {
     "build": "nest build",
