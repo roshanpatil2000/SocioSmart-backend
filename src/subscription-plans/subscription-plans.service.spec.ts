@@ -95,4 +95,62 @@ describe('SubscriptionPlansService', () => {
       service.assignSubscription({ societyId: 1, planId: 2, durationMonths: 12 }),
     ).rejects.toThrow(BadRequestException);
   });
+
+  it('classifies Enterprise (unlimited maxUnits=null) to Starter (60) as downgrade', async () => {
+    const { prisma, service } = createMocks();
+    prisma.society.findUnique.mockResolvedValue({
+      id: 1,
+      name: 'Shanti Laxmi CHS',
+      code: 'SL-BOI',
+    });
+    prisma.subscriptionPlan.findUnique.mockResolvedValue({
+      id: 2,
+      name: 'Starter Community',
+      isEnabled: true,
+      maxUnits: 60,
+      price: 999,
+      priceYearly: 9990,
+    });
+
+    const tx = {
+      subscription: {
+        findFirst: vi.fn().mockResolvedValue({
+          id: 10,
+          planId: 4,
+          endDate: new Date('2027-12-25T00:00:00.000Z'),
+          plan: {
+            id: 4,
+            name: 'Enterprise Township',
+            maxUnits: null,
+            price: 9999,
+          },
+        }),
+        updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+        create: vi.fn().mockResolvedValue({ id: 11 }),
+      },
+      society: {
+        update: vi.fn().mockResolvedValue({ id: 1 }),
+      },
+      subscriptionHistory: {
+        create: vi.fn().mockResolvedValue({ id: 99 }),
+      },
+    };
+    prisma.$transaction.mockImplementation((cb: (client: typeof tx) => unknown) =>
+      cb(tx),
+    );
+
+    await service.assignSubscription({
+      societyId: 1,
+      planId: 2,
+      durationMonths: 12,
+    });
+
+    expect(tx.subscriptionHistory.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          changeType: 'downgrade',
+        }),
+      }),
+    );
+  });
 });
