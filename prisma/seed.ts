@@ -114,6 +114,7 @@ const DEFAULT_PLANS = [
     description:
       'Ideal for small residential societies and standalone apartments.',
     price: 999,
+    priceYearly: 10190,
     billingCycle: 'monthly' as const,
     maxUnits: 60,
     maxBuildings: null,
@@ -126,6 +127,7 @@ const DEFAULT_PLANS = [
     description:
       'Ideal for mid-sized gated communities and multi-wing housing societies.',
     price: 4999,
+    priceYearly: 50990,
     billingCycle: 'monthly' as const,
     maxUnits: 200,
     maxBuildings: null,
@@ -139,6 +141,7 @@ const DEFAULT_PLANS = [
     description:
       'Designed for mega townships, high-rise luxury towers and property managers.',
     price: 9999,
+    priceYearly: 101990,
     billingCycle: 'monthly' as const,
     maxUnits: null,
     maxBuildings: null,
@@ -156,6 +159,7 @@ async function seedSubscriptionPlans() {
         name: plan.name,
         description: plan.description,
         price: plan.price,
+        priceYearly: plan.priceYearly,
         billingCycle: plan.billingCycle,
         maxUnits: plan.maxUnits,
         maxBuildings: plan.maxBuildings,
