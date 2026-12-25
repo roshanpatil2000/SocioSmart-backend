@@ -426,6 +426,69 @@
           }
         }
       ]
+    },
+    {
+      "name": "Units",
+      "item": [
+        {
+          "name": "List Units by Building",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/units?buildingId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["units"],
+              "query": [
+                {
+                  "key": "buildingId",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Unit",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"buildingId\": 1,\n  \"wingId\": 1,\n  \"unitNumber\": \"A-101\",\n  \"floor\": 1,\n  \"type\": \"2BHK\",\n  \"squareFeet\": 1050,\n  \"monthlyMaintenance\": 2500,\n  \"status\": \"vacant\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/units",
+              "host": ["{{baseUrl}}"],
+              "path": ["units"]
+            }
+          }
+        }
+      ]
     }
   ]
 }
