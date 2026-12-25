@@ -45,9 +45,11 @@ model Society {
   users        User[]
   settings     SocietySetting[]
   activityLogs ActivityLog[]
-  buildings    Building[]
-  wings        Wing[]
-  units        Unit[]
+  buildings           Building[]
+  wings               Wing[]
+  units               Unit[]
+  residents           Resident[]
+  buildingAssignments BuildingAssignment[]
 
   @@map("societies")
 }
@@ -67,9 +69,11 @@ model User {
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
 
-  society      Society?      @relation(fields: [societyId], references: [id], onDelete: Cascade)
-  role         Role          @relation(fields: [roleId], references: [id], onDelete: Restrict)
-  activityLogs ActivityLog[]
+  society             Society?             @relation(fields: [societyId], references: [id], onDelete: Cascade)
+  role                Role                 @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  activityLogs        ActivityLog[]
+  residentUnits       Resident[]
+  buildingAssignments BuildingAssignment[]
 
   @@unique([societyId, email], map: "idx_society_email")
   @@index([phone], map: "idx_users_phone")
@@ -151,9 +155,10 @@ model Building {
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
-  society Society @relation(fields: [societyId], references: [id], onDelete: Cascade)
-  wings   Wing[]
-  units   Unit[]
+  society     Society              @relation(fields: [societyId], references: [id], onDelete: Cascade)
+  wings       Wing[]
+  units       Unit[]
+  assignments BuildingAssignment[]
 
   @@unique([societyId, name], map: "idx_society_building_name")
   @@index([societyId], map: "idx_buildings_society")
@@ -169,9 +174,10 @@ model Wing {
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @updatedAt @map("updated_at")
 
-  society  Society  @relation(fields: [societyId], references: [id], onDelete: Cascade)
-  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
-  units    Unit[]
+  society     Society              @relation(fields: [societyId], references: [id], onDelete: Cascade)
+  building    Building             @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  units       Unit[]
+  assignments BuildingAssignment[]
 
   @@unique([buildingId, name], map: "idx_building_wing_name")
   @@index([societyId], map: "idx_wings_society")
@@ -199,12 +205,66 @@ model Unit {
   createdAt          DateTime   @default(now()) @map("created_at")
   updatedAt          DateTime   @updatedAt @map("updated_at")
 
-  society  Society  @relation(fields: [societyId], references: [id], onDelete: Cascade)
-  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
-  wing     Wing?    @relation(fields: [wingId], references: [id], onDelete: SetNull)
+  society   Society    @relation(fields: [societyId], references: [id], onDelete: Cascade)
+  building  Building   @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  wing      Wing?      @relation(fields: [wingId], references: [id], onDelete: SetNull)
+  residents Resident[]
 
   @@unique([societyId, unitNumber], map: "idx_society_unit_number")
   @@index([buildingId], map: "idx_units_building")
   @@index([wingId], map: "idx_units_wing")
   @@map("units")
+}
+
+enum OccupancyType {
+  owner
+  tenant
+}
+
+/// Links any user (including committee members, chairmen, or admins) to a flat/unit
+/// they own or rent, enabling clean dual-role access without duplicating accounts.
+model Resident {
+  id            Int           @id @default(autoincrement())
+  societyId     Int           @map("society_id")
+  userId        Int           @map("user_id")
+  unitId        Int           @map("unit_id")
+  occupancyType OccupancyType @default(owner) @map("occupancy_type")
+  isPrimary     Boolean       @default(true) @map("is_primary")
+  status        String        @default("active") @db.VarChar(20)
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  society Society @relation(fields: [societyId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unit    Unit    @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, unitId], map: "idx_resident_user_unit")
+  @@index([societyId], map: "idx_residents_society")
+  @@index([unitId], map: "idx_residents_unit")
+  @@map("residents")
+}
+
+/// Flexible manager/chairman assignment scoped to a whole building (wingId = NULL)
+/// or a specific wing. Allows one user to manage multiple wings/buildings and
+/// multiple active managers on the same wing/building.
+model BuildingAssignment {
+  id          Int      @id @default(autoincrement())
+  societyId   Int      @map("society_id")
+  userId      Int      @map("user_id")
+  buildingId  Int      @map("building_id")
+  wingId      Int?     @map("wing_id")
+  designation String?  @db.VarChar(60)
+  status      String   @default("active") @db.VarChar(20)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  society  Society  @relation(fields: [societyId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  wing     Wing?    @relation(fields: [wingId], references: [id], onDelete: Cascade)
+
+  @@index([societyId], map: "idx_assignments_society")
+  @@index([userId, status], map: "idx_assignments_user_status")
+  @@index([buildingId, wingId], map: "idx_assignments_building_wing")
+  @@map("building_assignments")
 }
