@@ -15,6 +15,7 @@ import { ObserveModule } from './observe.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ResidentsModule } from './residents/residents.module.js';
 import { SocietiesModule } from './societies/societies.module.js';
+import { SubscriptionPlansModule } from './subscription-plans/subscription-plans.module.js';
 import { UnitsModule } from './units/units.module.js';
 import { UsersModule } from './users/users.module.js';
 import { WingsModule } from './wings/wings.module.js';
@@ -50,6 +51,7 @@ import { WingsModule } from './wings/wings.module.js';
     UsersModule,
     NoticesModule,
     ComplaintsModule,
+    SubscriptionPlansModule,
   ],
   controllers: [AppController],
   providers: [AppService],
