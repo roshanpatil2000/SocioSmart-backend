@@ -9,6 +9,7 @@ import { BuildingsModule } from './buildings/buildings.module.js';
 import { RequestLoggerMiddleware } from './common/middleware/request-logger.middleware.js';
 import { DemoRequestsModule } from './demo-requests/demo-requests.module.js';
 import { MailModule } from './mail/mail.module.js';
+import { NoticesModule } from './notices/notices.module.js';
 import { ObserveModule } from './observe.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ResidentsModule } from './residents/residents.module.js';
@@ -46,6 +47,7 @@ import { WingsModule } from './wings/wings.module.js';
     ResidentsModule,
     BuildingAssignmentsModule,
     UsersModule,
+    NoticesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
