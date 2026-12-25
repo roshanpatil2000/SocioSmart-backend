@@ -489,6 +489,121 @@
           }
         }
       ]
+    },
+    {
+      "name": "Residents",
+      "item": [
+        {
+          "name": "List Residents",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/residents?societyId={{societyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["residents"],
+              "query": [
+                {
+                  "key": "societyId",
+                  "value": "{{societyId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Link Resident to Unit",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 3,\n  \"unitId\": 1,\n  \"occupancyType\": \"owner\",\n  \"isPrimary\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/residents",
+              "host": ["{{baseUrl}}"],
+              "path": ["residents"]
+            }
+          }
+        },
+        {
+          "name": "Update Resident Link",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"occupancyType\": \"tenant\",\n  \"isPrimary\": false,\n  \"status\": \"active\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/residents/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["residents", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Resident Link",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/residents/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["residents", "1"]
+            }
+          }
+        }
+      ]
     }
   ]
 }
