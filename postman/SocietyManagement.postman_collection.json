@@ -363,6 +363,69 @@
           }
         }
       ]
+    },
+    {
+      "name": "Wings",
+      "item": [
+        {
+          "name": "List Wings by Building",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/wings?buildingId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["wings"],
+              "query": [
+                {
+                  "key": "buildingId",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Wing",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"buildingId\": 1,\n  \"name\": \"Wing A1\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/wings",
+              "host": ["{{baseUrl}}"],
+              "path": ["wings"]
+            }
+          }
+        }
+      ]
     }
   ]
 }
