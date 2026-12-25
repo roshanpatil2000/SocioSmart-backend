@@ -1,5 +1,14 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsEmail,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+} from 'class-validator';
 
 export class UpdateSocietyDto {
   @ApiPropertyOptional({ example: 'Green Valley Heights CHS' })
@@ -13,6 +22,19 @@ export class UpdateSocietyDto {
   @IsString()
   @MaxLength(255)
   tagline?: string;
+
+  @ApiPropertyOptional({ example: 'MH/PUNE/HSG/2026/00123', nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  registrationNo?: string | null;
+
+  @ApiPropertyOptional({ example: 1, nullable: true })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  planId?: number | null;
 
   @ApiPropertyOptional()
   @IsOptional()

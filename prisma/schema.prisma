@@ -28,6 +28,8 @@ model Society {
   id             Int      @id @default(autoincrement())
   name           String   @db.VarChar(150)
   code           String   @unique @db.VarChar(50)
+  registrationNo String?  @map("registration_no") @db.VarChar(100)
+  planId         Int?     @map("plan_id")
   tagline        String?  @db.VarChar(255)
   logo           String?  @db.VarChar(255)
   address        String   @db.Text
@@ -42,6 +44,7 @@ model Society {
   createdAt      DateTime @default(now()) @map("created_at")
   updatedAt      DateTime @updatedAt @map("updated_at")
 
+  plan         SubscriptionPlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
   users        User[]
   settings     SocietySetting[]
   activityLogs ActivityLog[]
@@ -367,6 +370,8 @@ model SubscriptionPlan {
   status       String       @default("active") @db.VarChar(20)
   createdAt    DateTime     @default(now()) @map("created_at")
   updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  societies    Society[]
 
   @@map("subscription_plans")
 }
