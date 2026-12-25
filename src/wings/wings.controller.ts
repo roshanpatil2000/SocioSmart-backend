@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
@@ -64,5 +65,17 @@ export class WingsController {
     @Body() dto: UpdateWingDto,
   ) {
     return this.wingsService.update(user, id, dto);
+  }
+
+  @Delete(':id')
+  @Roles('super_admin', 'society_admin')
+  @ApiOperation({ summary: 'Delete a wing' })
+  @ApiResponse({ status: 200, description: 'Wing deleted.' })
+  @ApiResponse({ status: 404, description: 'Wing not found.' })
+  remove(
+    @CurrentUser() user: AuthUserPayload,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.wingsService.remove(user, id);
   }
 }

@@ -121,4 +121,22 @@ export class BuildingsService {
       },
     });
   }
+
+  async remove(user: AuthUserPayload, id: number) {
+    const building = await this.prisma.building.findUnique({ where: { id } });
+
+    if (!building) {
+      throw new NotFoundException(`Building #${id} not found.`);
+    }
+
+    if (user.role !== 'super_admin' && building.societyId !== user.societyId) {
+      throw new ForbiddenException(
+        'You are only allowed to delete buildings within your assigned society.',
+      );
+    }
+
+    await this.prisma.building.delete({ where: { id } });
+
+    return { deleted: true, id };
+  }
 }

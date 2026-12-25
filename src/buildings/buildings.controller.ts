@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
@@ -67,5 +68,17 @@ export class BuildingsController {
     @Body() dto: UpdateBuildingDto,
   ) {
     return this.buildingsService.update(user, id, dto);
+  }
+
+  @Delete(':id')
+  @Roles('super_admin', 'society_admin')
+  @ApiOperation({ summary: 'Delete a building/block' })
+  @ApiResponse({ status: 200, description: 'Building deleted.' })
+  @ApiResponse({ status: 404, description: 'Building not found.' })
+  remove(
+    @CurrentUser() user: AuthUserPayload,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.buildingsService.remove(user, id);
   }
 }

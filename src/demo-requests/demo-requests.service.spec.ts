@@ -12,6 +12,7 @@ function createMocks() {
       findMany: vi.fn(),
       findUnique: vi.fn(),
       update: vi.fn(),
+      delete: vi.fn(),
     },
   };
   const mailService = {
@@ -106,5 +107,13 @@ describe('DemoRequestsService', () => {
         notes: 'Call Friday',
       },
     });
+  });
+
+  it('deletes an existing demo request', async () => {
+    const { prisma, service } = createMocks();
+    prisma.demoRequest.findUnique.mockResolvedValue({ id: 1 });
+    prisma.demoRequest.delete.mockResolvedValue({ id: 1 });
+
+    await expect(service.remove(1)).resolves.toEqual({ deleted: true, id: 1 });
   });
 });

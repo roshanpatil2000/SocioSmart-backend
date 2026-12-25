@@ -82,4 +82,18 @@ export class DemoRequestsService {
       },
     });
   }
+
+  async remove(id: number) {
+    const existing = await this.prisma.demoRequest.findUnique({
+      where: { id },
+    });
+
+    if (!existing) {
+      throw new NotFoundException(`Demo request #${id} not found.`);
+    }
+
+    await this.prisma.demoRequest.delete({ where: { id } });
+
+    return { deleted: true, id };
+  }
 }
