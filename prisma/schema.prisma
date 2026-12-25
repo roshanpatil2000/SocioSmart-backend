@@ -50,6 +50,7 @@ model Society {
   units               Unit[]
   residents           Resident[]
   buildingAssignments BuildingAssignment[]
+  notices             Notice[]
 
   @@map("societies")
 }
@@ -74,6 +75,7 @@ model User {
   activityLogs        ActivityLog[]
   residentUnits       Resident[]
   buildingAssignments BuildingAssignment[]
+  authoredNotices     Notice[]
 
   @@unique([societyId, email], map: "idx_society_email")
   @@index([phone], map: "idx_users_phone")
@@ -159,6 +161,7 @@ model Building {
   wings       Wing[]
   units       Unit[]
   assignments BuildingAssignment[]
+  notices     Notice[]
 
   @@unique([societyId, name], map: "idx_society_building_name")
   @@index([societyId], map: "idx_buildings_society")
@@ -267,4 +270,35 @@ model BuildingAssignment {
   @@index([userId, status], map: "idx_assignments_user_status")
   @@index([buildingId, wingId], map: "idx_assignments_building_wing")
   @@map("building_assignments")
+}
+
+enum NoticePriority {
+  low
+  normal
+  high
+  urgent
+}
+
+/// Announcement or circular published to an entire society or a specific building.
+model Notice {
+  id          Int            @id @default(autoincrement())
+  societyId   Int            @map("society_id")
+  buildingId  Int?           @map("building_id")
+  authorId    Int?           @map("author_id")
+  title       String         @db.VarChar(180)
+  content     String         @db.Text
+  priority    NoticePriority @default(normal)
+  isPinned    Boolean        @default(false) @map("is_pinned")
+  publishedAt DateTime       @default(now()) @map("published_at")
+  expiresAt   DateTime?      @map("expires_at")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  society  Society   @relation(fields: [societyId], references: [id], onDelete: Cascade)
+  building Building? @relation(fields: [buildingId], references: [id], onDelete: SetNull)
+  author   User?     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([societyId, isPinned, publishedAt], map: "idx_notices_society_pinned_pub")
+  @@index([buildingId], map: "idx_notices_building")
+  @@map("notices")
 }

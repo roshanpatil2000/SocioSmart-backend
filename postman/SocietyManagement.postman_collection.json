@@ -994,6 +994,121 @@
           }
         }
       ]
+    },
+    {
+      "name": "Notices",
+      "item": [
+        {
+          "name": "List Notices",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/notices?societyId={{societyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["notices"],
+              "query": [
+                {
+                  "key": "societyId",
+                  "value": "{{societyId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Publish Notice",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"societyId\": 1,\n  \"title\": \"Water Tank Cleaning Schedule\",\n  \"content\": \"Water supply will be paused Sunday 9 AM to 1 PM.\",\n  \"priority\": \"high\",\n  \"isPinned\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/notices",
+              "host": ["{{baseUrl}}"],
+              "path": ["notices"]
+            }
+          }
+        },
+        {
+          "name": "Update Notice",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"priority\": \"urgent\",\n  \"isPinned\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/notices/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["notices", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Notice",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/notices/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["notices", "1"]
+            }
+          }
+        }
+      ]
     }
   ]
 }
