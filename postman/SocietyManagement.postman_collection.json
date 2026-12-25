@@ -300,6 +300,69 @@
           }
         }
       ]
+    },
+    {
+      "name": "Buildings",
+      "item": [
+        {
+          "name": "List Buildings",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/buildings?societyId={{societyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["buildings"],
+              "query": [
+                {
+                  "key": "societyId",
+                  "value": "{{societyId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Building",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"societyId\": 1,\n  \"name\": \"Tower A\",\n  \"totalFloors\": 12,\n  \"description\": \"Main residential block\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/buildings",
+              "host": ["{{baseUrl}}"],
+              "path": ["buildings"]
+            }
+          }
+        }
+      ]
     }
   ]
 }

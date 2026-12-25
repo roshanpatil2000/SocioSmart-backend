@@ -4,6 +4,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuditLogsModule } from './audit-logs/audit-logs.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { BuildingsModule } from './buildings/buildings.module.js';
 import { RequestLoggerMiddleware } from './common/middleware/request-logger.middleware.js';
 import { DemoRequestsModule } from './demo-requests/demo-requests.module.js';
 import { MailModule } from './mail/mail.module.js';
@@ -34,6 +35,7 @@ import { SocietiesModule } from './societies/societies.module.js';
     DemoRequestsModule,
     SocietiesModule,
     AuditLogsModule,
+    BuildingsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
