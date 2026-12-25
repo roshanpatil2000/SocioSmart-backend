@@ -55,6 +55,8 @@ model Society {
   buildingAssignments BuildingAssignment[]
   notices             Notice[]
   complaints          Complaint[]
+  subscriptions       Subscription[]
+  subscriptionHistory SubscriptionHistory[]
 
   @@map("societies")
 }
@@ -82,6 +84,7 @@ model User {
   authoredNotices     Notice[]
   reportedComplaints  Complaint[]          @relation("ComplaintReporter")
   assignedComplaints  Complaint[]          @relation("ComplaintAssignee")
+  performedSubscriptionChanges SubscriptionHistory[] @relation("HistoryPerformer")
 
   @@unique([societyId, email], map: "idx_society_email")
   @@index([phone], map: "idx_users_phone")
@@ -363,15 +366,68 @@ model SubscriptionPlan {
   code         String       @unique @db.VarChar(40)
   description  String?      @db.VarChar(255)
   price        Decimal      @default(0.00) @db.Decimal(10, 2)
+  priceYearly  Decimal      @default(0.00) @map("price_yearly") @db.Decimal(10, 2)
   billingCycle BillingCycle @default(monthly) @map("billing_cycle")
   maxUnits     Int?         @map("max_units")
   maxBuildings Int?         @map("max_buildings")
   features     String?      @db.Text
   status       String       @default("active") @db.VarChar(20)
+  isEnabled    Boolean      @default(true) @map("is_enabled")
   createdAt    DateTime     @default(now()) @map("created_at")
   updatedAt    DateTime     @updatedAt @map("updated_at")
 
-  societies    Society[]
+  societies     Society[]
+  subscriptions Subscription[]
+  prevHistory   SubscriptionHistory[] @relation("HistoryPrevPlan")
+  newHistory    SubscriptionHistory[] @relation("HistoryNewPlan")
 
   @@map("subscription_plans")
+}
+
+/// Active or historical society subscription contract.
+model Subscription {
+  id           Int      @id @default(autoincrement())
+  societyId    Int      @map("society_id")
+  planId       Int      @map("plan_id")
+  startDate    DateTime @map("start_date") @db.Date
+  endDate      DateTime @map("end_date") @db.Date
+  status       String   @default("active") @db.VarChar(20)
+  billingCycle String   @default("yearly") @map("billing_cycle") @db.VarChar(20)
+  customMonths Int      @default(12) @map("custom_months")
+  price        Decimal  @default(0.00) @db.Decimal(10, 2)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  society Society          @relation(fields: [societyId], references: [id], onDelete: Cascade)
+  plan    SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@index([societyId, status], map: "idx_subscriptions_society_status")
+  @@map("subscriptions")
+}
+
+/// Immutable audit log of society subscription assignments and changes.
+model SubscriptionHistory {
+  id                Int       @id @default(autoincrement())
+  societyId         Int       @map("society_id")
+  previousPlanId    Int?      @map("previous_plan_id")
+  newPlanId         Int       @map("new_plan_id")
+  previousStartDate DateTime? @map("previous_start_date") @db.Date
+  previousEndDate   DateTime? @map("previous_end_date") @db.Date
+  newStartDate      DateTime  @map("new_start_date") @db.Date
+  newEndDate        DateTime  @map("new_end_date") @db.Date
+  durationMonths    Int       @default(12) @map("duration_months")
+  priceApplied      Decimal   @default(0.00) @map("price_applied") @db.Decimal(10, 2)
+  billingCycle      String    @default("yearly") @map("billing_cycle") @db.VarChar(20)
+  changeType        String    @default("initial") @map("change_type") @db.VarChar(30)
+  performedByUserId Int?      @map("performed_by_user_id")
+  notes             String?   @db.Text
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  society      Society           @relation(fields: [societyId], references: [id], onDelete: Cascade)
+  previousPlan SubscriptionPlan? @relation("HistoryPrevPlan", fields: [previousPlanId], references: [id], onDelete: SetNull)
+  newPlan      SubscriptionPlan  @relation("HistoryNewPlan", fields: [newPlanId], references: [id], onDelete: Restrict)
+  performedBy  User?             @relation("HistoryPerformer", fields: [performedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([societyId, createdAt], map: "idx_sub_history_society_created")
+  @@map("subscription_history")
 }

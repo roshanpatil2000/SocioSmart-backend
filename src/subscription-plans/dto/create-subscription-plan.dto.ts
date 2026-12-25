@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { BillingCycle } from '@prisma/client';
 import { Type } from 'class-transformer';
 import {
+  IsBoolean,
   IsEnum,
   IsInt,
   IsNotEmpty,
@@ -36,6 +37,18 @@ export class CreateSubscriptionPlanDto {
   @IsNumber()
   @Min(0)
   price!: number;
+
+  @ApiPropertyOptional({ example: 29990 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  priceYearly?: number;
+
+  @ApiPropertyOptional({ default: true })
+  @IsOptional()
+  @IsBoolean()
+  isEnabled?: boolean;
 
   @ApiPropertyOptional({ enum: BillingCycle, default: BillingCycle.monthly })
   @IsOptional()

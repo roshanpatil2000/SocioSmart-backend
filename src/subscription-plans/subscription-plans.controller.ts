@@ -15,9 +15,12 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
+import type { AuthUserPayload } from '../auth/auth.service.js';
+import { AssignSubscriptionDto } from './dto/assign-subscription.dto.js';
 import { CreateSubscriptionPlanDto } from './dto/create-subscription-plan.dto.js';
 import { UpdateSubscriptionPlanDto } from './dto/update-subscription-plan.dto.js';
 import { SubscriptionPlansService } from './subscription-plans.service.js';
@@ -37,6 +40,37 @@ export class SubscriptionPlansController {
   @ApiResponse({ status: 200, description: 'Returns plans ordered by price.' })
   findAll() {
     return this.subscriptionPlansService.findAll();
+  }
+
+  @Get('societies')
+  @ApiOperation({
+    summary: 'List all societies with active subscription details',
+  })
+  @ApiResponse({ status: 200, description: 'Society subscription directory.' })
+  listSocietySubscriptions() {
+    return this.subscriptionPlansService.listSocietySubscriptions();
+  }
+
+  @Post('societies/assign')
+  @ApiOperation({
+    summary:
+      'Assign, upgrade, downgrade, or renew a society subscription contract',
+  })
+  @ApiResponse({ status: 201, description: 'Subscription updated and logged.' })
+  assignSubscription(
+    @Body() dto: AssignSubscriptionDto,
+    @CurrentUser() user: AuthUserPayload,
+  ) {
+    return this.subscriptionPlansService.assignSubscription(dto, user.sub);
+  }
+
+  @Get('history')
+  @ApiOperation({
+    summary: 'List immutable subscription change history records',
+  })
+  @ApiResponse({ status: 200, description: 'Auditable subscription history.' })
+  listHistory() {
+    return this.subscriptionPlansService.listHistory();
   }
 
   @Post()
