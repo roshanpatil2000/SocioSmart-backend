@@ -743,6 +743,121 @@
           }
         }
       ]
+    },
+    {
+      "name": "Building Assignments",
+      "item": [
+        {
+          "name": "List Building Assignments",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/building-assignments?societyId={{societyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["building-assignments"],
+              "query": [
+                {
+                  "key": "societyId",
+                  "value": "{{societyId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Assign Manager/Chairman",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 3,\n  \"buildingId\": 1,\n  \"wingId\": null,\n  \"designation\": \"Chairman\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/building-assignments",
+              "host": ["{{baseUrl}}"],
+              "path": ["building-assignments"]
+            }
+          }
+        },
+        {
+          "name": "Update Building Assignment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"designation\": \"Co-Chairman\",\n  \"status\": \"active\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/building-assignments/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["building-assignments", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Building Assignment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/building-assignments/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["building-assignments", "1"]
+            }
+          }
+        }
+      ]
     }
   ]
 }
