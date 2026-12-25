@@ -150,4 +150,35 @@ export class AuthService {
       societyName: user.society?.name ?? null,
     };
   }
+
+  async logout(
+    userId: number,
+    ipAddress?: string,
+  ): Promise<{ success: true; message: string }> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: { society: true },
+    });
+
+    if (user) {
+      await this.prisma.activityLog.create({
+        data: {
+          societyId: user.societyId,
+          userId: user.id,
+          societyCode: user.society?.code ?? null,
+          societyName: user.society?.name ?? null,
+          actorEmail: user.email,
+          actorName: user.name,
+          action: 'User Logout',
+          details: 'Signed out of session.',
+          ipAddress: ipAddress ?? null,
+        },
+      });
+    }
+
+    return {
+      success: true,
+      message: 'Logged out successfully.',
+    };
+  }
 }

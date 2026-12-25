@@ -9,6 +9,7 @@ function createMocks() {
   const prisma = {
     user: {
       findMany: vi.fn(),
+      findUnique: vi.fn(),
       update: vi.fn(),
     },
     activityLog: {
@@ -107,5 +108,31 @@ describe('AuthService', () => {
         password: 'secret123',
       }),
     ).rejects.toThrow(ConflictException);
+  });
+
+  it('logs an audit entry on logout and returns success', async () => {
+    const { prisma, service } = createMocks();
+    prisma.user.findUnique.mockResolvedValue({
+      id: 1,
+      name: 'Demo Super Admin',
+      email: 'superadmin@societymanagement.example',
+      societyId: null,
+      society: null,
+    });
+
+    const result = await service.logout(1, '127.0.0.1');
+
+    expect(result).toEqual({
+      success: true,
+      message: 'Logged out successfully.',
+    });
+    expect(prisma.activityLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        actorEmail: 'superadmin@societymanagement.example',
+        actorName: 'Demo Super Admin',
+        action: 'User Logout',
+        ipAddress: '127.0.0.1',
+      }),
+    });
   });
 });

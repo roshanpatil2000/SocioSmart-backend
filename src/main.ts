@@ -33,7 +33,12 @@ async function bootstrap() {
     .addBearerAuth()
     .build();
   const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('api/v1/docs', app, document);
+  SwaggerModule.setup('api/v1/docs', app, document, {
+    swaggerOptions: {
+      // Persist the Bearer token in localStorage across Swagger UI refreshes.
+      persistAuthorization: true,
+    },
+  });
 
   await app.listen(process.env.PORT ?? 3001);
 }
