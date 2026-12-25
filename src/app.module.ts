@@ -14,6 +14,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { ResidentsModule } from './residents/residents.module.js';
 import { SocietiesModule } from './societies/societies.module.js';
 import { UnitsModule } from './units/units.module.js';
+import { UsersModule } from './users/users.module.js';
 import { WingsModule } from './wings/wings.module.js';
 
 @Module({
@@ -44,6 +45,7 @@ import { WingsModule } from './wings/wings.module.js';
     UnitsModule,
     ResidentsModule,
     BuildingAssignmentsModule,
+    UsersModule,
   ],
   controllers: [AppController],
   providers: [AppService],
