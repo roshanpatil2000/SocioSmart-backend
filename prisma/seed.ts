@@ -114,7 +114,7 @@ const DEFAULT_PLANS = [
     description:
       'Ideal for small residential societies and standalone apartments.',
     price: 999,
-    priceYearly: 10190,
+    priceYearly: 9990,
     billingCycle: 'monthly' as const,
     maxUnits: 60,
     maxBuildings: null,
@@ -127,7 +127,7 @@ const DEFAULT_PLANS = [
     description:
       'Ideal for mid-sized gated communities and multi-wing housing societies.',
     price: 4999,
-    priceYearly: 50990,
+    priceYearly: 49990,
     billingCycle: 'monthly' as const,
     maxUnits: 200,
     maxBuildings: null,
@@ -141,7 +141,7 @@ const DEFAULT_PLANS = [
     description:
       'Designed for mega townships, high-rise luxury towers and property managers.',
     price: 9999,
-    priceYearly: 101990,
+    priceYearly: 99990,
     billingCycle: 'monthly' as const,
     maxUnits: null,
     maxBuildings: null,
