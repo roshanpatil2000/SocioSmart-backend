@@ -308,8 +308,9 @@ export class SubscriptionPlansService {
       let changeType = 'initial';
       if (currentSub) {
         if (currentSub.planId !== plan.id) {
-          const currMaxUnits = currentSub.plan.maxUnits ?? 0;
-          const newMaxUnits = plan.maxUnits ?? 0;
+          const currMaxUnits =
+            currentSub.plan.maxUnits ?? Number.POSITIVE_INFINITY;
+          const newMaxUnits = plan.maxUnits ?? Number.POSITIVE_INFINITY;
           const currPrice = Number(currentSub.plan.price);
           if (newMaxUnits > currMaxUnits || monthlyPrice > currPrice) {
             changeType = 'upgrade';
