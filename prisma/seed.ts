@@ -51,12 +51,6 @@ async function seedSuperAdmin() {
   const phone = process.env.SEED_SUPER_ADMIN_PHONE ?? '9000000009';
   const rawPassword = process.env.SEED_SUPER_ADMIN_PASSWORD;
 
-  if (!rawPassword) {
-    throw new Error(
-      'SEED_SUPER_ADMIN_PASSWORD is required in .env before running the seed script.',
-    );
-  }
-
   const superAdminRole = await prisma.role.findUniqueOrThrow({
     where: { name: 'super_admin' },
   });
@@ -69,6 +63,18 @@ async function seedSuperAdmin() {
       email: email.toLowerCase(),
     },
   });
+
+  if (!rawPassword) {
+    if (existing) {
+      console.log(
+        `Skipping Super Admin update for ${email} (SEED_SUPER_ADMIN_PASSWORD not set).`,
+      );
+      return;
+    }
+    throw new Error(
+      'SEED_SUPER_ADMIN_PASSWORD is required in .env before running the seed script.',
+    );
+  }
 
   const passwordHash = await bcrypt.hash(rawPassword, 10);
 
@@ -101,9 +107,71 @@ async function seedSuperAdmin() {
   console.log(`Created Super Admin: ${email}`);
 }
 
+const DEFAULT_PLANS = [
+  {
+    name: 'Starter Community',
+    code: 'STARTER',
+    description:
+      'Ideal for small residential societies and standalone apartments.',
+    price: 999,
+    billingCycle: 'monthly' as const,
+    maxUnits: 60,
+    maxBuildings: null,
+    features: 'Up to 60 Units, Maintenance Billing, Visitor Gatekeeper',
+    status: 'active',
+  },
+  {
+    name: 'Professional Society',
+    code: 'PROFESSIONAL',
+    description:
+      'Ideal for mid-sized gated communities and multi-wing housing societies.',
+    price: 4999,
+    billingCycle: 'monthly' as const,
+    maxUnits: 200,
+    maxBuildings: null,
+    features:
+      'Up to 200 Units, Automated Maintenance Invoicing, Security Desk QR Passes, Complaints Tracking, Facility Booking, White-label Portal Branding, Financial Accounting Reports, Priority Support',
+    status: 'active',
+  },
+  {
+    name: 'Enterprise Township',
+    code: 'ENTERPRISE',
+    description:
+      'Designed for mega townships, high-rise luxury towers and property managers.',
+    price: 9999,
+    billingCycle: 'monthly' as const,
+    maxUnits: null,
+    maxBuildings: null,
+    features:
+      'Unlimited Units & Towers, Multi-Gate Security Gatekeeper, Automated Payment Reconciliations, Audit Trail & Activity Logs, Custom White-Label Branding, Dedicated Account Manager, Custom Domain Setup',
+    status: 'active',
+  },
+];
+
+async function seedSubscriptionPlans() {
+  for (const plan of DEFAULT_PLANS) {
+    await prisma.subscriptionPlan.upsert({
+      where: { code: plan.code },
+      update: {
+        name: plan.name,
+        description: plan.description,
+        price: plan.price,
+        billingCycle: plan.billingCycle,
+        maxUnits: plan.maxUnits,
+        maxBuildings: plan.maxBuildings,
+        features: plan.features,
+        status: plan.status,
+      },
+      create: plan,
+    });
+  }
+  console.log(`Seeded ${DEFAULT_PLANS.length} subscription plans.`);
+}
+
 async function main() {
   await seedRoles();
   await seedSuperAdmin();
+  await seedSubscriptionPlans();
 }
 
 main()
