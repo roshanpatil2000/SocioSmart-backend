@@ -52,9 +52,23 @@ describe('AuthService', () => {
 
     expect(result.accessToken).toBe('signed-jwt-token');
     expect(result.user.role).toBe('super_admin');
+    expect(result.user.availablePortals).toEqual(['admin', 'society']);
+    expect(result.user.hasResidentUnits).toBe(false);
+    expect(result.user.hasBuildingAssignments).toBe(false);
     expect(prisma.user.findMany).toHaveBeenCalledWith({
       where: { email: 'superadmin@societymanagement.example' },
-      include: { role: true, society: true },
+      include: expect.objectContaining({
+        role: true,
+        society: true,
+        residentUnits: expect.objectContaining({
+          where: { status: 'active' },
+          take: 1,
+        }),
+        buildingAssignments: expect.objectContaining({
+          where: { status: 'active' },
+          take: 1,
+        }),
+      }),
     });
     expect(prisma.user.update).toHaveBeenCalledTimes(1);
     expect(prisma.activityLog.create).toHaveBeenCalledWith({
@@ -134,5 +148,31 @@ describe('AuthService', () => {
         ipAddress: '127.0.0.1',
       }),
     });
+  });
+
+  it('returns dual portals for a committee member who is also a resident and wing manager', async () => {
+    const { prisma, service } = createMocks();
+    prisma.user.findUnique.mockResolvedValue({
+      id: 5,
+      name: 'Roshan',
+      email: 'roshan@societymanagement.example',
+      phone: '9000000005',
+      status: 'active',
+      societyId: 1,
+      society: { name: 'Shanti Laxmi CHS' },
+      role: { name: 'committee_member', displayName: 'Committee Member' },
+      residentUnits: [{ id: 101 }],
+      buildingAssignments: [{ id: 201 }],
+    });
+
+    const profile = await service.getProfile(5);
+
+    expect(profile.hasResidentUnits).toBe(true);
+    expect(profile.hasBuildingAssignments).toBe(true);
+    expect(profile.availablePortals).toEqual([
+      'society',
+      'chairman',
+      'resident',
+    ]);
   });
 });
