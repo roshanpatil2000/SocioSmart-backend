@@ -45,6 +45,9 @@ model Society {
   users        User[]
   settings     SocietySetting[]
   activityLogs ActivityLog[]
+  buildings    Building[]
+  wings        Wing[]
+  units        Unit[]
 
   @@map("societies")
 }
@@ -136,4 +139,72 @@ model DemoRequest {
   @@index([status], map: "idx_demo_status")
   @@index([createdAt], map: "idx_demo_created")
   @@map("demo_requests")
+}
+
+/// Residential block / tower belonging to a single society.
+model Building {
+  id          Int      @id @default(autoincrement())
+  societyId   Int      @map("society_id")
+  name        String   @db.VarChar(100)
+  totalFloors Int      @default(1) @map("total_floors")
+  description String?  @db.VarChar(255)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  society Society @relation(fields: [societyId], references: [id], onDelete: Cascade)
+  wings   Wing[]
+  units   Unit[]
+
+  @@unique([societyId, name], map: "idx_society_building_name")
+  @@index([societyId], map: "idx_buildings_society")
+  @@map("buildings")
+}
+
+/// Optional wing subdivision inside a building/block.
+model Wing {
+  id         Int      @id @default(autoincrement())
+  societyId  Int      @map("society_id")
+  buildingId Int      @map("building_id")
+  name       String   @db.VarChar(50)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  society  Society  @relation(fields: [societyId], references: [id], onDelete: Cascade)
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  units    Unit[]
+
+  @@unique([buildingId, name], map: "idx_building_wing_name")
+  @@index([societyId], map: "idx_wings_society")
+  @@map("wings")
+}
+
+enum UnitStatus {
+  vacant
+  occupied
+  maintenance
+}
+
+/// Individual flat / apartment unit within a building (and optional wing).
+model Unit {
+  id                 Int        @id @default(autoincrement())
+  societyId          Int        @map("society_id")
+  buildingId         Int        @map("building_id")
+  wingId             Int?       @map("wing_id")
+  unitNumber         String     @map("unit_number") @db.VarChar(50)
+  floor              Int        @default(1)
+  type               String     @default("2BHK") @db.VarChar(50)
+  squareFeet         Int?       @map("square_feet")
+  monthlyMaintenance Decimal    @default(0.00) @map("monthly_maintenance") @db.Decimal(10, 2)
+  status             UnitStatus @default(vacant)
+  createdAt          DateTime   @default(now()) @map("created_at")
+  updatedAt          DateTime   @updatedAt @map("updated_at")
+
+  society  Society  @relation(fields: [societyId], references: [id], onDelete: Cascade)
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  wing     Wing?    @relation(fields: [wingId], references: [id], onDelete: SetNull)
+
+  @@unique([societyId, unitNumber], map: "idx_society_unit_number")
+  @@index([buildingId], map: "idx_units_building")
+  @@index([wingId], map: "idx_units_wing")
+  @@map("units")
 }
