@@ -2,6 +2,7 @@ import { type MiddlewareConsumer, Module, type NestModule } from '@nestjs/common
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { AuditLogsModule } from './audit-logs/audit-logs.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { RequestLoggerMiddleware } from './common/middleware/request-logger.middleware.js';
 import { DemoRequestsModule } from './demo-requests/demo-requests.module.js';
@@ -32,6 +33,7 @@ import { SocietiesModule } from './societies/societies.module.js';
     AuthModule,
     DemoRequestsModule,
     SocietiesModule,
+    AuditLogsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
