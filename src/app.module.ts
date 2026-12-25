@@ -11,6 +11,7 @@ import { MailModule } from './mail/mail.module.js';
 import { ObserveModule } from './observe.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { SocietiesModule } from './societies/societies.module.js';
+import { UnitsModule } from './units/units.module.js';
 import { WingsModule } from './wings/wings.module.js';
 
 @Module({
@@ -38,6 +39,7 @@ import { WingsModule } from './wings/wings.module.js';
     AuditLogsModule,
     BuildingsModule,
     WingsModule,
+    UnitsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
