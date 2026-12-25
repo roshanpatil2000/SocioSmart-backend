@@ -347,3 +347,26 @@ model Complaint {
   @@index([reportedBy], map: "idx_complaints_reporter")
   @@map("complaints")
 }
+
+enum BillingCycle {
+  monthly
+  yearly
+}
+
+/// Platform subscription tier offered to housing societies.
+model SubscriptionPlan {
+  id           Int          @id @default(autoincrement())
+  name         String       @unique @db.VarChar(80)
+  code         String       @unique @db.VarChar(40)
+  description  String?      @db.VarChar(255)
+  price        Decimal      @default(0.00) @db.Decimal(10, 2)
+  billingCycle BillingCycle @default(monthly) @map("billing_cycle")
+  maxUnits     Int?         @map("max_units")
+  maxBuildings Int?         @map("max_buildings")
+  features     String?      @db.Text
+  status       String       @default("active") @db.VarChar(20)
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  @@map("subscription_plans")
+}
