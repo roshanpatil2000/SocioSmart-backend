@@ -50,4 +50,18 @@ export class AuthController {
   ): Promise<LoginResponse['user']> {
     return this.authService.getProfile(user.sub);
   }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Log out the current user and record an audit log entry' })
+  @ApiResponse({ status: 200, description: 'Logged out successfully. Client should clear its stored token.' })
+  @ApiResponse({ status: 401, description: 'Missing, invalid, or expired JWT.' })
+  async logout(
+    @CurrentUser() user: AuthUserPayload,
+    @Req() req: Request,
+  ): Promise<{ success: true; message: string }> {
+    return this.authService.logout(user.sub, req.ip);
+  }
 }
