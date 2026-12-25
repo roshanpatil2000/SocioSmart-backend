@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
@@ -79,5 +80,17 @@ export class ResidentsController {
     @Body() dto: UpdateResidentDto,
   ) {
     return this.residentsService.update(user, id, dto);
+  }
+
+  @Delete(':id')
+  @Roles('super_admin', 'society_admin')
+  @ApiOperation({ summary: 'Delete a resident link' })
+  @ApiResponse({ status: 200, description: 'Resident link deleted.' })
+  @ApiResponse({ status: 404, description: 'Resident link not found.' })
+  remove(
+    @CurrentUser() user: AuthUserPayload,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.residentsService.remove(user, id);
   }
 }

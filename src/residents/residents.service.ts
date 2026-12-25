@@ -174,4 +174,24 @@ export class ResidentsService {
       include: RESIDENT_INCLUDE,
     });
   }
+
+  async remove(user: AuthUserPayload, id: number) {
+    const resident = await this.prisma.resident.findUnique({
+      where: { id },
+    });
+
+    if (!resident) {
+      throw new NotFoundException(`Resident link #${id} not found.`);
+    }
+
+    if (user.role !== 'super_admin' && resident.societyId !== user.societyId) {
+      throw new ForbiddenException(
+        'You are only allowed to delete residents within your assigned society.',
+      );
+    }
+
+    await this.prisma.resident.delete({ where: { id } });
+
+    return { deleted: true, id };
+  }
 }

@@ -18,6 +18,7 @@ function createMocks() {
       findUnique: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
+      delete: vi.fn(),
     },
   };
   const service = new ResidentsService(prisma as unknown as PrismaService);
@@ -113,5 +114,25 @@ describe('ResidentsService', () => {
     await expect(
       service.update(societyAdmin, 999, { status: 'inactive' }),
     ).rejects.toThrow(NotFoundException);
+  });
+
+  it('throws ForbiddenException when deleting a resident link in another society', async () => {
+    const { prisma, service } = createMocks();
+    prisma.resident.findUnique.mockResolvedValue({ id: 5, societyId: 2 });
+
+    await expect(service.remove(societyAdmin, 5)).rejects.toThrow(
+      ForbiddenException,
+    );
+  });
+
+  it('deletes a resident link within the same society', async () => {
+    const { prisma, service } = createMocks();
+    prisma.resident.findUnique.mockResolvedValue({ id: 5, societyId: 1 });
+    prisma.resident.delete.mockResolvedValue({ id: 5 });
+
+    await expect(service.remove(societyAdmin, 5)).resolves.toEqual({
+      deleted: true,
+      id: 5,
+    });
   });
 });

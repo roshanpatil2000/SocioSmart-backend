@@ -581,6 +581,27 @@
               "path": ["residents", "1"]
             }
           }
+        },
+        {
+          "name": "Delete Resident Link",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/residents/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["residents", "1"]
+            }
+          }
         }
       ]
     }
