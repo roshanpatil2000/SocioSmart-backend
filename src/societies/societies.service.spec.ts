@@ -12,6 +12,9 @@ function createMocks() {
       update: vi.fn(),
       delete: vi.fn(),
     },
+    subscriptionPlan: {
+      findUnique: vi.fn(),
+    },
   };
   const service = new SocietiesService(prisma as unknown as PrismaService);
   return { prisma, service };
@@ -59,21 +62,25 @@ describe('SocietiesService', () => {
       email: 'Admin@GV.example ',
     });
 
-    expect(prisma.society.create).toHaveBeenCalledWith({
-      data: {
-        name: 'Green Valley',
-        code: 'GVH-PUN',
-        tagline: null,
-        address: '123 Road',
-        city: 'Pune',
-        state: 'MH',
-        pincode: '411045',
-        contactNumber: '9000000000',
-        email: 'admin@gv.example',
-        currency: 'INR',
-        currencySymbol: '₹',
-      },
-    });
+    expect(prisma.society.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: {
+          name: 'Green Valley',
+          code: 'GVH-PUN',
+          registrationNo: null,
+          planId: null,
+          tagline: null,
+          address: '123 Road',
+          city: 'Pune',
+          state: 'MH',
+          pincode: '411045',
+          contactNumber: '9000000000',
+          email: 'admin@gv.example',
+          currency: 'INR',
+          currencySymbol: '₹',
+        },
+      }),
+    );
   });
 
   it('deletes an existing society', async () => {

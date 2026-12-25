@@ -1,5 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsEmail,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+} from 'class-validator';
 
 export class CreateSocietyDto {
   @ApiProperty({ example: 'Green Valley Heights' })
@@ -13,6 +22,19 @@ export class CreateSocietyDto {
   @IsNotEmpty()
   @MaxLength(50)
   code!: string;
+
+  @ApiPropertyOptional({ example: 'MH/PUNE/HSG/2026/00123' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  registrationNo?: string;
+
+  @ApiPropertyOptional({ example: 1, nullable: true })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  planId?: number | null;
 
   @ApiPropertyOptional({ example: 'Modern smart community living' })
   @IsOptional()
