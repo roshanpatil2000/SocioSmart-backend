@@ -1109,6 +1109,121 @@
           }
         }
       ]
+    },
+    {
+      "name": "Complaints",
+      "item": [
+        {
+          "name": "List Complaints",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/complaints?societyId={{societyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["complaints"],
+              "query": [
+                {
+                  "key": "societyId",
+                  "value": "{{societyId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submit Complaint",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"societyId\": 1,\n  \"title\": \"Lift not working in Tower A\",\n  \"description\": \"The main passenger lift stopped on floor 4.\",\n  \"category\": \"maintenance\",\n  \"priority\": \"high\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/complaints",
+              "host": ["{{baseUrl}}"],
+              "path": ["complaints"]
+            }
+          }
+        },
+        {
+          "name": "Update Complaint",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"resolved\",\n  \"resolution\": \"Replaced elevator sensor.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/complaints/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["complaints", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Complaint",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/complaints/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["complaints", "1"]
+            }
+          }
+        }
+      ]
     }
   ]
 }

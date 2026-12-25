@@ -51,6 +51,7 @@ model Society {
   residents           Resident[]
   buildingAssignments BuildingAssignment[]
   notices             Notice[]
+  complaints          Complaint[]
 
   @@map("societies")
 }
@@ -76,6 +77,8 @@ model User {
   residentUnits       Resident[]
   buildingAssignments BuildingAssignment[]
   authoredNotices     Notice[]
+  reportedComplaints  Complaint[]          @relation("ComplaintReporter")
+  assignedComplaints  Complaint[]          @relation("ComplaintAssignee")
 
   @@unique([societyId, email], map: "idx_society_email")
   @@index([phone], map: "idx_users_phone")
@@ -212,6 +215,7 @@ model Unit {
   building  Building   @relation(fields: [buildingId], references: [id], onDelete: Cascade)
   wing      Wing?      @relation(fields: [wingId], references: [id], onDelete: SetNull)
   residents Resident[]
+  complaints Complaint[]
 
   @@unique([societyId, unitNumber], map: "idx_society_unit_number")
   @@index([buildingId], map: "idx_units_building")
@@ -301,4 +305,45 @@ model Notice {
   @@index([societyId, isPinned, publishedAt], map: "idx_notices_society_pinned_pub")
   @@index([buildingId], map: "idx_notices_building")
   @@map("notices")
+}
+
+enum ComplaintStatus {
+  open
+  in_progress
+  resolved
+  closed
+}
+
+enum ComplaintPriority {
+  low
+  normal
+  high
+  urgent
+}
+
+/// Maintenance or society issue reported by a resident or staff member.
+model Complaint {
+  id          Int               @id @default(autoincrement())
+  societyId   Int               @map("society_id")
+  unitId      Int?              @map("unit_id")
+  reportedBy  Int               @map("reported_by")
+  assignedTo  Int?              @map("assigned_to")
+  title       String            @db.VarChar(180)
+  description String            @db.Text
+  category    String            @default("general") @db.VarChar(60)
+  priority    ComplaintPriority @default(normal)
+  status      ComplaintStatus   @default(open)
+  resolution  String?           @db.Text
+  resolvedAt  DateTime?         @map("resolved_at")
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+
+  society  Society @relation(fields: [societyId], references: [id], onDelete: Cascade)
+  unit     Unit?   @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  reporter User    @relation("ComplaintReporter", fields: [reportedBy], references: [id], onDelete: Cascade)
+  assignee User?   @relation("ComplaintAssignee", fields: [assignedTo], references: [id], onDelete: SetNull)
+
+  @@index([societyId, status], map: "idx_complaints_society_status")
+  @@index([reportedBy], map: "idx_complaints_reporter")
+  @@map("complaints")
 }
