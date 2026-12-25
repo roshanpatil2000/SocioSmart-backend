@@ -15,6 +15,8 @@ export interface AuthUserPayload {
   societyId: number | null;
 }
 
+export type PortalKey = 'admin' | 'society' | 'chairman' | 'resident';
+
 export interface LoginResponse {
   accessToken: string;
   user: {
@@ -26,8 +28,26 @@ export interface LoginResponse {
     roleTitle: string;
     societyId: number | null;
     societyName: string | null;
+    hasResidentUnits: boolean;
+    hasBuildingAssignments: boolean;
+    availablePortals: PortalKey[];
   };
 }
+
+const USER_PROFILE_INCLUDE = {
+  role: true,
+  society: true,
+  residentUnits: {
+    where: { status: 'active' },
+    take: 1,
+    select: { id: true },
+  },
+  buildingAssignments: {
+    where: { status: 'active' },
+    take: 1,
+    select: { id: true },
+  },
+} as const;
 
 /**
  * Handles user authentication against the societymanagement_db database.
@@ -48,10 +68,7 @@ export class AuthService {
       where: isEmail
         ? { email: identifier.toLowerCase() }
         : { phone: identifier },
-      include: {
-        role: true,
-        society: true,
-      },
+      include: USER_PROFILE_INCLUDE,
     });
 
     if (matches.length > 1) {
@@ -113,30 +130,46 @@ export class AuthService {
 
     return {
       accessToken,
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        phone: user.phone,
-        role: user.role.name,
-        roleTitle: user.role.displayName,
-        societyId: user.societyId,
-        societyName: user.society?.name ?? null,
-      },
+      user: this.buildUserProfile(user),
     };
   }
 
-  async getProfile(userId: number): Promise<LoginResponse['user']> {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      include: {
-        role: true,
-        society: true,
-      },
-    });
+  private buildUserProfile(user: {
+    id: number;
+    name: string;
+    email: string;
+    phone: string | null;
+    societyId: number | null;
+    role: { name: string; displayName: string };
+    society: { name: string } | null;
+    residentUnits?: Array<{ id: number }>;
+    buildingAssignments?: Array<{ id: number }>;
+  }): LoginResponse['user'] {
+    const hasResidentUnits = (user.residentUnits?.length ?? 0) > 0;
+    const hasBuildingAssignments = (user.buildingAssignments?.length ?? 0) > 0;
+    const role = user.role.name;
 
-    if (!user || user.status !== 'active') {
-      throw new UnauthorizedException('User account not found or inactive.');
+    const portals: PortalKey[] = [];
+    if (role === 'super_admin') {
+      portals.push('admin', 'society');
+    } else if (role === 'society_admin' || role === 'committee_member') {
+      portals.push('society');
+    } else if (role === 'building_chairman' || role === 'chairman') {
+      portals.push('chairman');
+    } else if (role === 'resident') {
+      portals.push('resident');
+    }
+
+    if (hasBuildingAssignments && !portals.includes('chairman')) {
+      portals.push('chairman');
+    }
+
+    if (hasResidentUnits && !portals.includes('resident')) {
+      portals.push('resident');
+    }
+
+    if (portals.length === 0) {
+      portals.push('resident');
     }
 
     return {
@@ -144,11 +177,27 @@ export class AuthService {
       name: user.name,
       email: user.email,
       phone: user.phone,
-      role: user.role.name,
+      role,
       roleTitle: user.role.displayName,
       societyId: user.societyId,
       societyName: user.society?.name ?? null,
+      hasResidentUnits,
+      hasBuildingAssignments,
+      availablePortals: portals,
     };
+  }
+
+  async getProfile(userId: number): Promise<LoginResponse['user']> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: USER_PROFILE_INCLUDE,
+    });
+
+    if (!user || user.status !== 'active') {
+      throw new UnauthorizedException('User account not found or inactive.');
+    }
+
+    return this.buildUserProfile(user);
   }
 
   async logout(
