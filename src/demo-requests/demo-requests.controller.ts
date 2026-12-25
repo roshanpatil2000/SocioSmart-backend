@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -62,5 +63,16 @@ export class DemoRequestsController {
     @Body() dto: UpdateDemoRequestDto,
   ) {
     return this.demoRequestsService.update(id, dto);
+  }
+
+  @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('super_admin')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Delete a demo request (Super Admin only)' })
+  @ApiResponse({ status: 200, description: 'Demo request deleted.' })
+  @ApiResponse({ status: 404, description: 'Demo request not found.' })
+  async remove(@Param('id', ParseIntPipe) id: number) {
+    return this.demoRequestsService.remove(id);
   }
 }

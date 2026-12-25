@@ -141,4 +141,22 @@ export class UnitsService {
       },
     });
   }
+
+  async remove(user: AuthUserPayload, id: number) {
+    const unit = await this.prisma.unit.findUnique({ where: { id } });
+
+    if (!unit) {
+      throw new NotFoundException(`Unit #${id} not found.`);
+    }
+
+    if (user.role !== 'super_admin' && unit.societyId !== user.societyId) {
+      throw new ForbiddenException(
+        'You are only allowed to delete units within your assigned society.',
+      );
+    }
+
+    await this.prisma.unit.delete({ where: { id } });
+
+    return { deleted: true, id };
+  }
 }

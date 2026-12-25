@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
@@ -61,5 +62,13 @@ export class SocietiesController {
     @Body() dto: UpdateSocietyDto,
   ) {
     return this.societiesService.update(id, dto);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Delete a society (Super Admin only)' })
+  @ApiResponse({ status: 200, description: 'Society deleted.' })
+  @ApiResponse({ status: 404, description: 'Society not found.' })
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.societiesService.remove(id);
   }
 }

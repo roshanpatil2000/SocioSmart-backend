@@ -78,4 +78,11 @@ export class SocietiesService {
       },
     });
   }
+
+  async remove(id: number) {
+    await this.findOne(id);
+    await this.prisma.society.delete({ where: { id } });
+
+    return { deleted: true, id };
+  }
 }

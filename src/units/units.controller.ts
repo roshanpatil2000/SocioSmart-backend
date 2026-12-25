@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
@@ -67,5 +68,17 @@ export class UnitsController {
     @Body() dto: UpdateUnitDto,
   ) {
     return this.unitsService.update(user, id, dto);
+  }
+
+  @Delete(':id')
+  @Roles('super_admin', 'society_admin')
+  @ApiOperation({ summary: 'Delete a unit/flat' })
+  @ApiResponse({ status: 200, description: 'Unit deleted.' })
+  @ApiResponse({ status: 404, description: 'Unit not found.' })
+  remove(
+    @CurrentUser() user: AuthUserPayload,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.unitsService.remove(user, id);
   }
 }

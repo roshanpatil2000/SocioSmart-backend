@@ -108,4 +108,22 @@ export class WingsService {
       data: { name: nextName },
     });
   }
+
+  async remove(user: AuthUserPayload, id: number) {
+    const wing = await this.prisma.wing.findUnique({ where: { id } });
+
+    if (!wing) {
+      throw new NotFoundException(`Wing #${id} not found.`);
+    }
+
+    if (user.role !== 'super_admin' && wing.societyId !== user.societyId) {
+      throw new ForbiddenException(
+        'You are only allowed to delete wings within your assigned society.',
+      );
+    }
+
+    await this.prisma.wing.delete({ where: { id } });
+
+    return { deleted: true, id };
+  }
 }

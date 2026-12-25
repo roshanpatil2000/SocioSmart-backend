@@ -157,6 +157,27 @@
               "path": ["demo-requests", "1"]
             }
           }
+        },
+        {
+          "name": "Delete Demo Request (Super Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/demo-requests/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["demo-requests", "1"]
+            }
+          }
         }
       ]
     },
@@ -266,6 +287,27 @@
               "path": ["societies", "{{societyId}}"]
             }
           }
+        },
+        {
+          "name": "Delete Society (Super Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/societies/{{societyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["societies", "{{societyId}}"]
+            }
+          }
         }
       ]
     },
@@ -361,6 +403,27 @@
               "path": ["buildings"]
             }
           }
+        },
+        {
+          "name": "Delete Building",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/buildings/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["buildings", "1"]
+            }
+          }
         }
       ]
     },
@@ -424,6 +487,27 @@
               "path": ["wings"]
             }
           }
+        },
+        {
+          "name": "Delete Wing",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/wings/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["wings", "1"]
+            }
+          }
         }
       ]
     },
@@ -485,6 +569,27 @@
               "raw": "{{baseUrl}}/units",
               "host": ["{{baseUrl}}"],
               "path": ["units"]
+            }
+          }
+        },
+        {
+          "name": "Delete Unit",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/units/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["units", "1"]
             }
           }
         }
