@@ -10,12 +10,62 @@ import type { AssignSubscriptionDto } from './dto/assign-subscription.dto.js';
 import type { CreateSubscriptionPlanDto } from './dto/create-subscription-plan.dto.js';
 import type { UpdateSubscriptionPlanDto } from './dto/update-subscription-plan.dto.js';
 
+type PlanOfferLike = {
+  price: { toString(): string } | number;
+  priceYearly: { toString(): string } | number;
+  offerPriceMonthly: { toString(): string } | number | null;
+  offerPriceYearly: { toString(): string } | number | null;
+  offerStartsAt: Date | null;
+  offerEndsAt: Date | null;
+};
+
+export function isPlanOfferActive(
+  plan: PlanOfferLike,
+  now: Date = new Date(),
+): boolean {
+  const hasMonthlyDiscount =
+    plan.offerPriceMonthly !== null &&
+    Number(plan.offerPriceMonthly) < Number(plan.price);
+  const hasYearlyDiscount =
+    plan.offerPriceYearly !== null &&
+    Number(plan.offerPriceYearly) < Number(plan.priceYearly);
+
+  if (!hasMonthlyDiscount && !hasYearlyDiscount) {
+    return false;
+  }
+
+  if (plan.offerStartsAt && now.getTime() < plan.offerStartsAt.getTime()) {
+    return false;
+  }
+
+  if (plan.offerEndsAt && now.getTime() > plan.offerEndsAt.getTime()) {
+    return false;
+  }
+
+  return true;
+}
+
 @Injectable()
 export class SubscriptionPlansService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private withOfferStatus<T extends PlanOfferLike>(plan: T) {
+    return {
+      ...plan,
+      isOfferActive: isPlanOfferActive(plan),
+    };
+  }
+
+  private validateOfferDates(startsAt?: Date | null, endsAt?: Date | null) {
+    if (startsAt && endsAt && endsAt.getTime() <= startsAt.getTime()) {
+      throw new BadRequestException(
+        'Offer end date must be after the offer start date.',
+      );
+    }
+  }
+
   async findAll() {
-    return this.prisma.subscriptionPlan.findMany({
+    const plans = await this.prisma.subscriptionPlan.findMany({
       include: {
         societies: {
           select: { id: true, name: true, code: true, status: true },
@@ -27,6 +77,7 @@ export class SubscriptionPlansService {
       },
       orderBy: [{ price: 'asc' }, { name: 'asc' }],
     });
+    return plans.map((plan) => this.withOfferStatus(plan));
   }
 
   async create(dto: CreateSubscriptionPlanDto) {
@@ -51,13 +102,22 @@ export class SubscriptionPlansService {
     const priceYearly =
       dto.priceYearly !== undefined ? dto.priceYearly : Number(dto.price) * 10;
 
-    return this.prisma.subscriptionPlan.create({
+    const offerStartsAt = dto.offerStartsAt ? new Date(dto.offerStartsAt) : null;
+    const offerEndsAt = dto.offerEndsAt ? new Date(dto.offerEndsAt) : null;
+    this.validateOfferDates(offerStartsAt, offerEndsAt);
+
+    const created = await this.prisma.subscriptionPlan.create({
       data: {
         name,
         code,
         description: dto.description?.trim() || null,
         price: dto.price,
         priceYearly,
+        offerLabel: dto.offerLabel?.trim() || null,
+        offerPriceMonthly: dto.offerPriceMonthly ?? null,
+        offerPriceYearly: dto.offerPriceYearly ?? null,
+        offerStartsAt,
+        offerEndsAt,
         billingCycle: dto.billingCycle ?? BillingCycle.monthly,
         maxUnits: dto.maxUnits ?? null,
         maxBuildings: dto.maxBuildings ?? null,
@@ -74,6 +134,7 @@ export class SubscriptionPlansService {
         },
       },
     });
+    return this.withOfferStatus(created);
   }
 
   async update(id: number, dto: UpdateSubscriptionPlanDto) {
@@ -107,7 +168,21 @@ export class SubscriptionPlansService {
           : 'inactive'
         : undefined);
 
-    return this.prisma.subscriptionPlan.update({
+    const nextOfferStartsAt =
+      dto.offerStartsAt !== undefined
+        ? dto.offerStartsAt
+          ? new Date(dto.offerStartsAt)
+          : null
+        : existing.offerStartsAt;
+    const nextOfferEndsAt =
+      dto.offerEndsAt !== undefined
+        ? dto.offerEndsAt
+          ? new Date(dto.offerEndsAt)
+          : null
+        : existing.offerEndsAt;
+    this.validateOfferDates(nextOfferStartsAt, nextOfferEndsAt);
+
+    const updated = await this.prisma.subscriptionPlan.update({
       where: { id },
       data: {
         ...(nextName !== undefined && { name: nextName }),
@@ -116,6 +191,21 @@ export class SubscriptionPlansService {
         }),
         ...(dto.price !== undefined && { price: dto.price }),
         ...(dto.priceYearly !== undefined && { priceYearly: dto.priceYearly }),
+        ...(dto.offerLabel !== undefined && {
+          offerLabel: dto.offerLabel?.trim() || null,
+        }),
+        ...(dto.offerPriceMonthly !== undefined && {
+          offerPriceMonthly: dto.offerPriceMonthly,
+        }),
+        ...(dto.offerPriceYearly !== undefined && {
+          offerPriceYearly: dto.offerPriceYearly,
+        }),
+        ...(dto.offerStartsAt !== undefined && {
+          offerStartsAt: nextOfferStartsAt,
+        }),
+        ...(dto.offerEndsAt !== undefined && {
+          offerEndsAt: nextOfferEndsAt,
+        }),
         ...(dto.billingCycle !== undefined && {
           billingCycle: dto.billingCycle,
         }),
@@ -138,6 +228,7 @@ export class SubscriptionPlansService {
         },
       },
     });
+    return this.withOfferStatus(updated);
   }
 
   async remove(id: number) {
@@ -274,8 +365,19 @@ export class SubscriptionPlansService {
       endDate.setUTCMonth(endDate.getUTCMonth() + durationMonths);
     }
 
-    const monthlyPrice = Number(plan.price);
-    const yearlyPrice = Number(plan.priceYearly);
+    const offerActive = isPlanOfferActive(plan);
+    const monthlyPrice =
+      offerActive &&
+      plan.offerPriceMonthly !== null &&
+      Number(plan.offerPriceMonthly) < Number(plan.price)
+        ? Number(plan.offerPriceMonthly)
+        : Number(plan.price);
+    const yearlyPrice =
+      offerActive &&
+      plan.offerPriceYearly !== null &&
+      Number(plan.offerPriceYearly) < Number(plan.priceYearly)
+        ? Number(plan.offerPriceYearly)
+        : Number(plan.priceYearly);
     const computedPrice =
       dto.price !== undefined && dto.price >= 0
         ? dto.price

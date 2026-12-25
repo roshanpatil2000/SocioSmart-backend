@@ -3,6 +3,7 @@ import { BillingCycle } from '@prisma/client';
 import { Type } from 'class-transformer';
 import {
   IsBoolean,
+  IsDateString,
   IsEnum,
   IsInt,
   IsNotEmpty,
@@ -44,6 +45,36 @@ export class CreateSubscriptionPlanDto {
   @IsNumber()
   @Min(0)
   priceYearly?: number;
+
+  @ApiPropertyOptional({ example: 'Black Friday Sale', nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  offerLabel?: string | null;
+
+  @ApiPropertyOptional({ example: 799, nullable: true })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  offerPriceMonthly?: number | null;
+
+  @ApiPropertyOptional({ example: 7990, nullable: true })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  offerPriceYearly?: number | null;
+
+  @ApiPropertyOptional({ example: '2026-11-25T00:00:00.000Z', nullable: true })
+  @IsOptional()
+  @IsDateString()
+  offerStartsAt?: string | null;
+
+  @ApiPropertyOptional({ example: '2026-12-01T23:59:59.000Z', nullable: true })
+  @IsOptional()
+  @IsDateString()
+  offerEndsAt?: string | null;
 
   @ApiPropertyOptional({ default: true })
   @IsOptional()

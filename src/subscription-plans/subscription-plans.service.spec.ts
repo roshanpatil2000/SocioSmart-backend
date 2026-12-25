@@ -6,7 +6,10 @@ import {
 import { BillingCycle } from '@prisma/client';
 import { describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '../prisma/prisma.service.js';
-import { SubscriptionPlansService } from './subscription-plans.service.js';
+import {
+  isPlanOfferActive,
+  SubscriptionPlansService,
+} from './subscription-plans.service.js';
 
 function createMocks() {
   const prisma = {
@@ -94,5 +97,36 @@ describe('SubscriptionPlansService', () => {
     await expect(
       service.assignSubscription({ societyId: 1, planId: 2, durationMonths: 12 }),
     ).rejects.toThrow(BadRequestException);
+  });
+
+  it('detects active vs expired promotional offers correctly', () => {
+    const now = new Date('2026-11-27T12:00:00.000Z');
+    expect(
+      isPlanOfferActive(
+        {
+          price: 999,
+          priceYearly: 9990,
+          offerPriceMonthly: 799,
+          offerPriceYearly: 7990,
+          offerStartsAt: new Date('2026-11-25T00:00:00.000Z'),
+          offerEndsAt: new Date('2026-12-01T23:59:59.000Z'),
+        },
+        now,
+      ),
+    ).toBe(true);
+
+    expect(
+      isPlanOfferActive(
+        {
+          price: 999,
+          priceYearly: 9990,
+          offerPriceMonthly: 799,
+          offerPriceYearly: null,
+          offerStartsAt: new Date('2026-10-01T00:00:00.000Z'),
+          offerEndsAt: new Date('2026-10-31T23:59:59.000Z'),
+        },
+        now,
+      ),
+    ).toBe(false);
   });
 });
