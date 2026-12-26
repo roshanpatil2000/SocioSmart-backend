@@ -30,6 +30,13 @@ export class SaveBhkRuleDto {
   @Min(0.01)
   amount!: number;
 
+  @ApiPropertyOptional({ example: 1700, nullable: true })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  tenantAmount?: number | null;
+
   @ApiPropertyOptional({ enum: ['active', 'inactive'], default: 'active' })
   @IsOptional()
   @IsIn(['active', 'inactive'])

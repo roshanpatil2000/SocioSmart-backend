@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { SaveBhkRuleDto } from './dto/save-bhk-rule.dto.js';
+import type { SaveMaintenanceConfigDto } from './dto/save-maintenance-config.dto.js';
 
 @Injectable()
 export class BillingService {
@@ -34,6 +35,7 @@ export class BillingService {
           overdueBillsCount: 0,
         },
         bhkRules: [],
+        maintenanceConfig: null,
         bills: [],
         payments: [],
         expenses: [],
@@ -47,10 +49,14 @@ export class BillingService {
 
     const societyId = selectedSociety.id;
 
-    const [bhkRules, bills, payments, expenses] = await Promise.all([
+    const [bhkRules, maintenanceConfig, bills, payments, expenses] =
+      await Promise.all([
       this.prisma.bhkRule.findMany({
         where: { societyId },
         orderBy: { bhkType: 'asc' },
+      }),
+      this.prisma.maintenanceConfig.findUnique({
+        where: { societyId },
       }),
       this.prisma.bill.findMany({
         where: { societyId },
@@ -113,6 +119,7 @@ export class BillingService {
         overdueBillsCount: bills.filter((b) => b.status === 'overdue').length,
       },
       bhkRules,
+      maintenanceConfig,
       bills,
       payments,
       expenses,
@@ -138,13 +145,74 @@ export class BillingService {
       },
       update: {
         amount: dto.amount,
+        tenantAmount: dto.tenantAmount ?? null,
         status: dto.status ?? 'active',
       },
       create: {
         societyId: dto.societyId,
         bhkType,
         amount: dto.amount,
+        tenantAmount: dto.tenantAmount ?? null,
         status: dto.status ?? 'active',
+      },
+    });
+  }
+
+  async saveMaintenanceConfig(dto: SaveMaintenanceConfigDto) {
+    const society = await this.prisma.society.findUnique({
+      where: { id: dto.societyId },
+      select: { id: true },
+    });
+    if (!society) {
+      throw new NotFoundException(`Society #${dto.societyId} not found.`);
+    }
+
+    return this.prisma.maintenanceConfig.upsert({
+      where: { societyId: dto.societyId },
+      update: {
+        mode: dto.mode,
+        ...(dto.flatOwnerAmount !== undefined && {
+          flatOwnerAmount: dto.flatOwnerAmount,
+        }),
+        ...(dto.flatTenantAmount !== undefined && {
+          flatTenantAmount: dto.flatTenantAmount,
+        }),
+        ...(dto.ratePerSqft !== undefined && { ratePerSqft: dto.ratePerSqft }),
+        ...(dto.tenantSurchargeType !== undefined && {
+          tenantSurchargeType: dto.tenantSurchargeType,
+        }),
+        ...(dto.tenantSurchargeValue !== undefined && {
+          tenantSurchargeValue: dto.tenantSurchargeValue,
+        }),
+        ...(dto.latePenaltyEnabled !== undefined && {
+          latePenaltyEnabled: dto.latePenaltyEnabled,
+        }),
+        ...(dto.latePenaltyType !== undefined && {
+          latePenaltyType: dto.latePenaltyType,
+        }),
+        ...(dto.latePenaltyValue !== undefined && {
+          latePenaltyValue: dto.latePenaltyValue,
+        }),
+        ...(dto.gracePeriodDays !== undefined && {
+          gracePeriodDays: dto.gracePeriodDays,
+        }),
+        ...(dto.extraChargesJson !== undefined && {
+          extraChargesJson: dto.extraChargesJson,
+        }),
+      },
+      create: {
+        societyId: dto.societyId,
+        mode: dto.mode,
+        flatOwnerAmount: dto.flatOwnerAmount ?? 0,
+        flatTenantAmount: dto.flatTenantAmount ?? 0,
+        ratePerSqft: dto.ratePerSqft ?? 0,
+        tenantSurchargeType: dto.tenantSurchargeType ?? 'none',
+        tenantSurchargeValue: dto.tenantSurchargeValue ?? 0,
+        latePenaltyEnabled: dto.latePenaltyEnabled ?? false,
+        latePenaltyType: dto.latePenaltyType ?? 'fixed',
+        latePenaltyValue: dto.latePenaltyValue ?? 0,
+        gracePeriodDays: dto.gracePeriodDays ?? 10,
+        extraChargesJson: dto.extraChargesJson ?? null,
       },
     });
   }

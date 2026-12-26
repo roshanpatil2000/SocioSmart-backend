@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Post,
+  Put,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -18,6 +19,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { BillingService } from './billing.service.js';
 import { SaveBhkRuleDto } from './dto/save-bhk-rule.dto.js';
+import { SaveMaintenanceConfigDto } from './dto/save-maintenance-config.dto.js';
 
 @ApiTags('Billing')
 @ApiBearerAuth()
@@ -47,5 +49,14 @@ export class BillingController {
   @ApiResponse({ status: 201, description: 'BHK rule saved.' })
   saveBhkRule(@Body() dto: SaveBhkRuleDto) {
     return this.billingService.saveBhkRule(dto);
+  }
+
+  @Put('maintenance-config')
+  @ApiOperation({
+    summary: 'Save flexible maintenance calculation config for a society',
+  })
+  @ApiResponse({ status: 200, description: 'Maintenance config saved.' })
+  saveMaintenanceConfig(@Body() dto: SaveMaintenanceConfigDto) {
+    return this.billingService.saveMaintenanceConfig(dto);
   }
 }
