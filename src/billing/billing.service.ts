@@ -444,6 +444,7 @@ export class BillingService {
         if (params.buildingId && b.unit.buildingId !== params.buildingId)
           return false;
         if (params.status && b.status !== params.status) return false;
+        if (params.category && b.category !== params.category) return false;
         return true;
       });
       let billed = 0;
@@ -462,6 +463,7 @@ export class BillingService {
           id: b.id,
           billNumber: b.billNumber,
           billingMonth: b.billingMonth,
+          category: b.category,
           unitNumber: b.unit.unitNumber,
           buildingName: b.unit.building.name,
           amount: amt,
@@ -506,6 +508,7 @@ export class BillingService {
         if (dateTo && new Date(b.dueDate) > dateTo) return false;
         if (params.buildingId && b.unit.buildingId !== params.buildingId)
           return false;
+        if (params.category && b.category !== params.category) return false;
         return true;
       });
       let totalDue = 0;
@@ -522,6 +525,7 @@ export class BillingService {
             id: b.id,
             billNumber: b.billNumber,
             billingMonth: b.billingMonth,
+            category: b.category,
             unitNumber: b.unit.unitNumber,
             buildingName: b.unit.building.name,
             amount: Number(b.amount),
