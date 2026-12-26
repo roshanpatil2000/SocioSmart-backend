@@ -57,6 +57,10 @@ model Society {
   complaints          Complaint[]
   subscriptions       Subscription[]
   subscriptionHistory SubscriptionHistory[]
+  bhkRules            BhkRule[]
+  bills               Bill[]
+  payments            Payment[]
+  expenses            Expense[]
 
   @@map("societies")
 }
@@ -220,8 +224,10 @@ model Unit {
   society   Society    @relation(fields: [societyId], references: [id], onDelete: Cascade)
   building  Building   @relation(fields: [buildingId], references: [id], onDelete: Cascade)
   wing      Wing?      @relation(fields: [wingId], references: [id], onDelete: SetNull)
-  residents Resident[]
+  residents  Resident[]
   complaints Complaint[]
+  bills      Bill[]
+  payments   Payment[]
 
   @@unique([societyId, unitNumber], map: "idx_society_unit_number")
   @@index([buildingId], map: "idx_units_building")
@@ -442,4 +448,101 @@ model PlatformSetting {
   updatedAt       DateTime @updatedAt @map("updated_at")
 
   @@map("platform_settings")
+}
+
+/// Monthly maintenance rate rules per BHK/unit type for a society.
+model BhkRule {
+  id        Int      @id @default(autoincrement())
+  societyId Int      @map("society_id")
+  bhkType   String   @map("bhk_type") @db.VarChar(50)
+  amount    Decimal  @default(0.00) @db.Decimal(10, 2)
+  status    String   @default("active") @db.VarChar(20)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  society Society @relation(fields: [societyId], references: [id], onDelete: Cascade)
+
+  @@unique([societyId, bhkType], map: "idx_bhk_rules_society_type")
+  @@map("bhk_rules")
+}
+
+/// Maintenance or ad-hoc invoice issued to a unit within a society.
+model Bill {
+  id           Int      @id @default(autoincrement())
+  societyId    Int      @map("society_id")
+  unitId       Int      @map("unit_id")
+  billNumber   String   @map("bill_number") @db.VarChar(60)
+  billingMonth String   @map("billing_month") @db.VarChar(30)
+  amount       Decimal  @default(0.00) @db.Decimal(10, 2)
+  paidAmount   Decimal  @default(0.00) @map("paid_amount") @db.Decimal(10, 2)
+  dueDate      DateTime @map("due_date") @db.Date
+  status       String   @default("pending") @db.VarChar(20)
+  notes        String?  @db.Text
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  society  Society    @relation(fields: [societyId], references: [id], onDelete: Cascade)
+  unit     Unit       @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  items    BillItem[]
+  payments Payment[]
+
+  @@unique([societyId, billNumber], map: "idx_bills_society_number")
+  @@index([societyId, status], map: "idx_bills_society_status")
+  @@map("bills")
+}
+
+/// Line item belonging to a bill.
+model BillItem {
+  id          Int     @id @default(autoincrement())
+  societyId   Int     @map("society_id")
+  billId      Int     @map("bill_id")
+  description String  @db.VarChar(180)
+  amount      Decimal @default(0.00) @db.Decimal(10, 2)
+
+  bill Bill @relation(fields: [billId], references: [id], onDelete: Cascade)
+
+  @@index([billId], map: "idx_bill_items_bill")
+  @@map("bill_items")
+}
+
+/// Recorded payment receipt against a society bill.
+model Payment {
+  id            Int      @id @default(autoincrement())
+  societyId     Int      @map("society_id")
+  billId        Int?     @map("bill_id")
+  unitId        Int      @map("unit_id")
+  receiptNumber String   @map("receipt_number") @db.VarChar(60)
+  amount        Decimal  @default(0.00) @db.Decimal(10, 2)
+  method        String   @default("cash") @db.VarChar(30)
+  reference     String?  @db.VarChar(120)
+  paidAt        DateTime @default(now()) @map("paid_at")
+  notes         String?  @db.Text
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  society Society @relation(fields: [societyId], references: [id], onDelete: Cascade)
+  bill    Bill?   @relation(fields: [billId], references: [id], onDelete: SetNull)
+  unit    Unit    @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@unique([societyId, receiptNumber], map: "idx_payments_society_receipt")
+  @@index([societyId, paidAt], map: "idx_payments_society_paid")
+  @@map("payments")
+}
+
+/// Operational expense recorded for a society.
+model Expense {
+  id          Int      @id @default(autoincrement())
+  societyId   Int      @map("society_id")
+  title       String   @db.VarChar(180)
+  category    String   @default("general") @db.VarChar(60)
+  amount      Decimal  @default(0.00) @db.Decimal(10, 2)
+  expenseDate DateTime @map("expense_date") @db.Date
+  status      String   @default("paid") @db.VarChar(20)
+  notes       String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  society Society @relation(fields: [societyId], references: [id], onDelete: Cascade)
+
+  @@index([societyId, expenseDate], map: "idx_expenses_society_date")
+  @@map("expenses")
 }

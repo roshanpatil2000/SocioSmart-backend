@@ -4,6 +4,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuditLogsModule } from './audit-logs/audit-logs.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { BillingModule } from './billing/billing.module.js';
 import { BuildingAssignmentsModule } from './building-assignments/building-assignments.module.js';
 import { BuildingsModule } from './buildings/buildings.module.js';
 import { RequestLoggerMiddleware } from './common/middleware/request-logger.middleware.js';
@@ -54,6 +55,7 @@ import { WingsModule } from './wings/wings.module.js';
     ComplaintsModule,
     SubscriptionPlansModule,
     SystemSettingsModule,
+    BillingModule,
   ],
   controllers: [AppController],
   providers: [AppService],
