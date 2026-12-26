@@ -498,6 +498,7 @@ model Bill {
   unitId       Int      @map("unit_id")
   billNumber   String   @map("bill_number") @db.VarChar(60)
   billingMonth String   @map("billing_month") @db.VarChar(30)
+  category     String   @default("maintenance") @db.VarChar(32)
   amount       Decimal  @default(0.00) @db.Decimal(10, 2)
   paidAmount   Decimal  @default(0.00) @map("paid_amount") @db.Decimal(10, 2)
   dueDate      DateTime @map("due_date") @db.Date

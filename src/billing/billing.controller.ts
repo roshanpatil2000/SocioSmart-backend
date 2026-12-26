@@ -59,4 +59,63 @@ export class BillingController {
   saveMaintenanceConfig(@Body() dto: SaveMaintenanceConfigDto) {
     return this.billingService.saveMaintenanceConfig(dto);
   }
+
+  @Get('reports')
+  @ApiOperation({
+    summary: 'Get multi-society global financial reports (Super Admin)',
+  })
+  @ApiQuery({ name: 'societyId', required: false, type: Number })
+  @ApiQuery({
+    name: 'report',
+    required: false,
+    enum: [
+      'monthly_finance',
+      'billing',
+      'collection',
+      'outstanding',
+      'expense',
+      'income',
+      'income_vs_expense',
+    ],
+  })
+  @ApiQuery({ name: 'year', required: false, type: Number })
+  @ApiQuery({ name: 'month', required: false, type: String })
+  @ApiQuery({ name: 'dateFrom', required: false, type: String })
+  @ApiQuery({ name: 'dateTo', required: false, type: String })
+  @ApiQuery({ name: 'buildingId', required: false, type: Number })
+  @ApiQuery({ name: 'status', required: false, type: String })
+  @ApiQuery({ name: 'category', required: false, type: String })
+  @ApiResponse({ status: 200, description: 'Returns report data & totals.' })
+  getReport(
+    @Query('societyId') societyId?: string,
+    @Query('report') report?: string,
+    @Query('year') year?: string,
+    @Query('month') month?: string,
+    @Query('dateFrom') dateFrom?: string,
+    @Query('dateTo') dateTo?: string,
+    @Query('buildingId') buildingId?: string,
+    @Query('status') status?: string,
+    @Query('category') category?: string,
+  ) {
+    const parsedSocietyId = societyId ? Number(societyId) : undefined;
+    const parsedYear = year ? Number(year) : undefined;
+    const parsedBuildingId = buildingId ? Number(buildingId) : undefined;
+    return this.billingService.getReport({
+      societyId:
+        parsedSocietyId && Number.isFinite(parsedSocietyId)
+          ? parsedSocietyId
+          : undefined,
+      report,
+      year: parsedYear && Number.isFinite(parsedYear) ? parsedYear : undefined,
+      month: month || undefined,
+      dateFrom: dateFrom || undefined,
+      dateTo: dateTo || undefined,
+      buildingId:
+        parsedBuildingId && Number.isFinite(parsedBuildingId)
+          ? parsedBuildingId
+          : undefined,
+      status: status || undefined,
+      category: category || undefined,
+    });
+  }
 }
