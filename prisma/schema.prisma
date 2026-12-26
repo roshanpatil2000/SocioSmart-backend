@@ -58,6 +58,7 @@ model Society {
   subscriptions       Subscription[]
   subscriptionHistory SubscriptionHistory[]
   bhkRules            BhkRule[]
+  maintenanceConfig   MaintenanceConfig?
   bills               Bill[]
   payments            Payment[]
   expenses            Expense[]
@@ -454,9 +455,10 @@ model PlatformSetting {
 model BhkRule {
   id        Int      @id @default(autoincrement())
   societyId Int      @map("society_id")
-  bhkType   String   @map("bhk_type") @db.VarChar(50)
-  amount    Decimal  @default(0.00) @db.Decimal(10, 2)
-  status    String   @default("active") @db.VarChar(20)
+  bhkType      String   @map("bhk_type") @db.VarChar(50)
+  amount       Decimal  @default(0.00) @db.Decimal(10, 2)
+  tenantAmount Decimal? @map("tenant_amount") @db.Decimal(10, 2)
+  status       String   @default("active") @db.VarChar(20)
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -464,6 +466,29 @@ model BhkRule {
 
   @@unique([societyId, bhkType], map: "idx_bhk_rules_society_type")
   @@map("bhk_rules")
+}
+
+/// Flexible society-level maintenance calculation & surcharge configuration.
+model MaintenanceConfig {
+  id                   Int      @id @default(autoincrement())
+  societyId            Int      @unique @map("society_id")
+  mode                 String   @default("bhk_type") @db.VarChar(30)
+  flatOwnerAmount      Decimal  @default(0.00) @map("flat_owner_amount") @db.Decimal(10, 2)
+  flatTenantAmount     Decimal  @default(0.00) @map("flat_tenant_amount") @db.Decimal(10, 2)
+  ratePerSqft          Decimal  @default(0.00) @map("rate_per_sqft") @db.Decimal(10, 2)
+  tenantSurchargeType  String   @default("none") @map("tenant_surcharge_type") @db.VarChar(20)
+  tenantSurchargeValue Decimal  @default(0.00) @map("tenant_surcharge_value") @db.Decimal(10, 2)
+  latePenaltyEnabled   Boolean  @default(false) @map("late_penalty_enabled")
+  latePenaltyType      String   @default("fixed") @map("late_penalty_type") @db.VarChar(20)
+  latePenaltyValue     Decimal  @default(0.00) @map("late_penalty_value") @db.Decimal(10, 2)
+  gracePeriodDays      Int      @default(10) @map("grace_period_days")
+  extraChargesJson     String?  @map("extra_charges_json") @db.Text
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  society Society @relation(fields: [societyId], references: [id], onDelete: Cascade)
+
+  @@map("maintenance_configs")
 }
 
 /// Maintenance or ad-hoc invoice issued to a unit within a society.
