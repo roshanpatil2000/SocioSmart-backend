@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Patch,
   Post,
   Req,
   UseGuards,
@@ -21,7 +22,9 @@ import {
   type LoginResponse,
 } from './auth.service.js';
 import { CurrentUser } from './decorators/current-user.decorator.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { LoginDto } from './dto/login.dto.js';
+import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 
 @ApiTags('Auth')
@@ -63,5 +66,32 @@ export class AuthController {
     @Req() req: Request,
   ): Promise<{ success: true; message: string }> {
     return this.authService.logout(user.sub, req.ip);
+  }
+
+  @Patch('profile')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update the authenticated user profile' })
+  @ApiResponse({ status: 200, description: 'Returns updated user profile.' })
+  async updateProfile(
+    @CurrentUser() user: AuthUserPayload,
+    @Body() dto: UpdateProfileDto,
+    @Req() req: Request,
+  ): Promise<LoginResponse['user']> {
+    return this.authService.updateProfile(user.sub, dto, req.ip);
+  }
+
+  @Post('change-password')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Change the authenticated user password' })
+  @ApiResponse({ status: 200, description: 'Password changed successfully.' })
+  async changePassword(
+    @CurrentUser() user: AuthUserPayload,
+    @Body() dto: ChangePasswordDto,
+    @Req() req: Request,
+  ): Promise<{ success: true; message: string }> {
+    return this.authService.changePassword(user.sub, dto, req.ip);
   }
 }

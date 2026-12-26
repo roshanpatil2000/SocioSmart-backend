@@ -431,3 +431,15 @@ model SubscriptionHistory {
   @@index([societyId, createdAt], map: "idx_sub_history_society_created")
   @@map("subscription_history")
 }
+
+/// Global SaaS platform branding and system settings (singleton row id=1).
+model PlatformSetting {
+  id              Int      @id @default(1)
+  platformName    String   @default("SocioSmart") @map("platform_name") @db.VarChar(100)
+  platformTagline String   @default("Smart Society Management. Simple. Secure. Connected.") @map("platform_tagline") @db.VarChar(255)
+  supportEmail    String   @default("support@sociosmart.com") @map("support_email") @db.VarChar(120)
+  defaultCurrency String   @default("INR (₹)") @map("default_currency") @db.VarChar(30)
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("platform_settings")
+}
