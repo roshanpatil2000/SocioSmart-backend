@@ -1,6 +1,14 @@
 import { Injectable, Logger } from '@nestjs/common';
 import nodemailer, { type Transporter } from 'nodemailer';
 
+export type MailCategory =
+  | 'demo-admin-notification'
+  | 'demo-requester-confirmation'
+  | 'billing'
+  | 'security'
+  | 'notification'
+  | 'system';
+
 export interface DemoLeadEmailPayload {
   id: number;
   contactPerson: string;
@@ -69,7 +77,12 @@ export class MailService {
       `Message: ${lead.message ?? 'N/A'}`,
     ].join('\n');
 
-    await this.sendMail({ to, subject, text });
+    await this.sendMail({
+      to,
+      subject,
+      text,
+      category: 'demo-admin-notification',
+    });
   }
 
   async sendDemoRequesterConfirmation(
@@ -88,17 +101,24 @@ export class MailService {
       'SocietyManagement Team',
     ].join('\n');
 
-    await this.sendMail({ to: lead.email, subject, text });
+    await this.sendMail({
+      to: lead.email,
+      subject,
+      text,
+      category: 'demo-requester-confirmation',
+    });
   }
 
   private async sendMail(options: {
     to: string;
     subject: string;
     text: string;
+    category?: MailCategory;
   }): Promise<void> {
+    const category = options.category ?? 'system';
     if (!this.transporter) {
       this.logger.log(
-        `[Mail skipped] To: ${options.to} | Subject: ${options.subject}`,
+        `[Mail skipped] Category: ${category} | To: ${options.to} | Subject: ${options.subject}`,
       );
       return;
     }
@@ -108,6 +128,10 @@ export class MailService {
       to: options.to,
       subject: options.subject,
       text: options.text,
+      headers: {
+        'X-MT-Category': category,
+        'X-Email-Category': category,
+      },
     });
   }
 }
