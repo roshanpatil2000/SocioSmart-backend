@@ -31,6 +31,7 @@ export class SocietiesController {
   constructor(private readonly societiesService: SocietiesService) {}
 
   @Get()
+  @Roles('super_admin', 'society_admin', 'committee_member', 'block_chairman', 'resident')
   @ApiOperation({ summary: 'List all societies (Super Admin only)' })
   @ApiResponse({ status: 200, description: 'Returns all societies newest first.' })
   findAll() {
@@ -38,6 +39,7 @@ export class SocietiesController {
   }
 
   @Get(':id')
+  @Roles('super_admin', 'society_admin', 'committee_member', 'block_chairman', 'resident')
   @ApiOperation({ summary: 'Get a single society by ID (Super Admin only)' })
   @ApiResponse({ status: 200, description: 'Returns the society record.' })
   @ApiResponse({ status: 404, description: 'Society not found.' })

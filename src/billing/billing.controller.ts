@@ -24,7 +24,7 @@ import { SaveMaintenanceConfigDto } from './dto/save-maintenance-config.dto.js';
 @ApiTags('Billing')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('super_admin')
+@Roles('super_admin', 'society_admin')
 @Controller('billing')
 export class BillingController {
   constructor(private readonly billingService: BillingService) {}
