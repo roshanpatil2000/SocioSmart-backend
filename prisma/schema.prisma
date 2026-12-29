@@ -27,10 +27,12 @@ model Role {
 model Society {
   id             Int      @id @default(autoincrement())
   name           String   @db.VarChar(150)
+  legalName      String?  @map("legal_name") @db.VarChar(200)
   code           String   @unique @db.VarChar(50)
   registrationNo String?  @map("registration_no") @db.VarChar(100)
   planId         Int?     @map("plan_id")
   tagline        String?  @db.VarChar(255)
+  securityPhone  String?  @map("security_phone") @db.VarChar(30)
   logo           String?  @db.VarChar(255)
   address        String   @db.Text
   city           String   @db.VarChar(100)
