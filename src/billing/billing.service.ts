@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { renderBillHtml } from './templates/bill-templates.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { SaveBhkRuleDto } from './dto/save-bhk-rule.dto.js';
 import type { SaveMaintenanceConfigDto } from './dto/save-maintenance-config.dto.js';
@@ -570,5 +571,71 @@ export class BillingService {
       totals,
       rows,
     };
+  }
+
+  async getPrintableBillHtml(billId: number): Promise<string> {
+    const bill = await this.prisma.bill.findUnique({
+      where: { id: billId },
+      include: {
+        society: true,
+        unit: {
+          include: {
+            building: true,
+            wing: true,
+            residents: {
+              where: { status: 'active' },
+              include: { user: true },
+              take: 1,
+            },
+          },
+        },
+        items: true,
+      },
+    });
+    if (!bill) {
+      throw new NotFoundException(`Bill #${billId} not found.`);
+    }
+
+    const activeResident = bill.unit.residents[0]?.user ?? null;
+    return renderBillHtml({
+      billNumber: bill.billNumber,
+      billingMonth: bill.billingMonth,
+      category: bill.category ?? 'maintenance',
+      status: bill.status,
+      dueDate: bill.dueDate.toISOString().slice(0, 10),
+      generatedDate: bill.createdAt.toISOString().slice(0, 10),
+      amount: Number(bill.amount),
+      paidAmount: Number(bill.paidAmount),
+      currencySymbol: bill.society.currencySymbol || '₹',
+      society: {
+        name: bill.society.name,
+        legalName: bill.society.legalName,
+        registrationNo: bill.society.registrationNo,
+        address: bill.society.address,
+        city: bill.society.city,
+        state: bill.society.state,
+        pincode: bill.society.pincode,
+        email: bill.society.email,
+        contactNumber: bill.society.contactNumber,
+      },
+      unit: {
+        unitNumber: bill.unit.unitNumber,
+        buildingName: bill.unit.building.name,
+        wingName: bill.unit.wing?.name ?? null,
+        floor: bill.unit.floor,
+        type: bill.unit.type,
+      },
+      resident: activeResident
+        ? {
+            name: activeResident.name,
+            phone: activeResident.phone,
+            email: activeResident.email,
+          }
+        : null,
+      items: bill.items.map((i) => ({
+        description: i.description,
+        amount: Number(i.amount),
+      })),
+    });
   }
 }

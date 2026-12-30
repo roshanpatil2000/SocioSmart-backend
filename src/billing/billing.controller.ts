@@ -2,6 +2,9 @@ import {
   Body,
   Controller,
   Get,
+  Header,
+  Param,
+  ParseIntPipe,
   Post,
   Put,
   Query,
@@ -117,5 +120,13 @@ export class BillingController {
       status: status || undefined,
       category: category || undefined,
     });
+  }
+
+  @Get('bills/:id/print')
+  @Roles('super_admin', 'society_admin', 'committee_member', 'block_chairman')
+  @Header('Content-Type', 'text/html; charset=utf-8')
+  @ApiOperation({ summary: 'Render printable HTML bill using category-specific template' })
+  printBill(@Param('id', ParseIntPipe) id: number) {
+    return this.billingService.getPrintableBillHtml(id);
   }
 }

@@ -162,7 +162,7 @@ export class ResidentsService {
       );
     }
 
-    return this.prisma.resident.update({
+    const updated = await this.prisma.resident.update({
       where: { id },
       data: {
         ...(dto.occupancyType !== undefined && {
@@ -170,9 +170,53 @@ export class ResidentsService {
         }),
         ...(dto.isPrimary !== undefined && { isPrimary: dto.isPrimary }),
         ...(dto.status !== undefined && { status: dto.status }),
+        ...(dto.emergencyContactName !== undefined && {
+          emergencyContactName: dto.emergencyContactName?.trim() || null,
+        }),
+        ...(dto.emergencyContactPhone !== undefined && {
+          emergencyContactPhone: dto.emergencyContactPhone?.trim() || null,
+        }),
+        ...(dto.familyCount !== undefined && { familyCount: dto.familyCount }),
+        ...(dto.vehicleCount !== undefined && { vehicleCount: dto.vehicleCount }),
+        ...(dto.ownerName !== undefined && {
+          ownerName: dto.ownerName?.trim() || null,
+        }),
+        ...(dto.ownerPhone !== undefined && {
+          ownerPhone: dto.ownerPhone?.trim() || null,
+        }),
+        ...(dto.tenantName !== undefined && {
+          tenantName: dto.tenantName?.trim() || null,
+        }),
+        ...(dto.tenantPhone !== undefined && {
+          tenantPhone: dto.tenantPhone?.trim() || null,
+        }),
+        ...(dto.tenantEmail !== undefined && {
+          tenantEmail: dto.tenantEmail?.trim() || null,
+        }),
+        ...(dto.moveInDate !== undefined && {
+          moveInDate: dto.moveInDate ? new Date(dto.moveInDate) : null,
+        }),
       },
       include: RESIDENT_INCLUDE,
     });
+
+    if (
+      dto.occupancyType &&
+      (updated.status === 'active' || dto.status === 'active')
+    ) {
+      await this.prisma.unit.update({
+        where: { id: updated.unitId },
+        data: {
+          status: 'occupied',
+          occupancyStatus:
+            dto.occupancyType === 'tenant'
+              ? 'tenant_occupied'
+              : 'owner_occupied',
+        },
+      });
+    }
+
+    return updated;
   }
 
   async remove(user: AuthUserPayload, id: number) {

@@ -2,9 +2,8 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { NoticePriority } from '@prisma/client';
 import { Type } from 'class-transformer';
 import {
-  IsBoolean,
-  IsDateString,
   IsEnum,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -36,13 +35,25 @@ export class UpdateNoticeDto {
   @IsEnum(NoticePriority)
   priority?: NoticePriority;
 
-  @ApiPropertyOptional({ example: true })
+  @ApiPropertyOptional({ example: 'Maintenance' })
   @IsOptional()
-  @IsBoolean()
-  isPinned?: boolean;
+  @IsString()
+  @MaxLength(60)
+  category?: string;
 
-  @ApiPropertyOptional({ example: '2026-12-31T23:59:59.000Z', nullable: true })
+  @ApiPropertyOptional({ enum: ['published', 'draft'] })
   @IsOptional()
-  @IsDateString()
-  expiresAt?: string | null;
+  @IsIn(['published', 'draft'])
+  publishStatus?: 'published' | 'draft';
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsString()
+  attachmentUrl?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  attachmentName?: string | null;
 }

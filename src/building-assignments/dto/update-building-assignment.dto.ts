@@ -11,6 +11,17 @@ import {
 
 export class UpdateBuildingAssignmentDto {
   @ApiPropertyOptional({
+    example: 1,
+    nullable: true,
+    description: 'Building ID inside the same society, or null for the entire society.',
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  buildingId?: number | null;
+
+  @ApiPropertyOptional({
     example: 2,
     nullable: true,
     description: 'Wing ID inside the same building, or null for the entire building.',

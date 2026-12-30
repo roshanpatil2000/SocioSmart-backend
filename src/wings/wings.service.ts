@@ -69,6 +69,9 @@ export class WingsService {
         societyId: building.societyId,
         buildingId: building.id,
         name,
+        code: dto.code?.trim() || null,
+        description: dto.description?.trim() || null,
+        status: dto.status ?? 'active',
       },
     });
   }
@@ -86,12 +89,24 @@ export class WingsService {
       );
     }
 
-    const nextName = dto.name.trim();
-    if (nextName !== wing.name) {
+    const nextBuildingId = dto.buildingId ?? wing.buildingId;
+    if (nextBuildingId !== wing.buildingId) {
+      const targetBuilding = await this.prisma.building.findUnique({
+        where: { id: nextBuildingId },
+      });
+      if (!targetBuilding || targetBuilding.societyId !== wing.societyId) {
+        throw new ForbiddenException(
+          'Target building must belong to the same society.',
+        );
+      }
+    }
+
+    const nextName = dto.name?.trim() ?? wing.name;
+    if (nextName !== wing.name || nextBuildingId !== wing.buildingId) {
       const duplicate = await this.prisma.wing.findUnique({
         where: {
           buildingId_name: {
-            buildingId: wing.buildingId,
+            buildingId: nextBuildingId,
             name: nextName,
           },
         },
@@ -105,7 +120,15 @@ export class WingsService {
 
     return this.prisma.wing.update({
       where: { id },
-      data: { name: nextName },
+      data: {
+        buildingId: nextBuildingId,
+        name: nextName,
+        ...(dto.code !== undefined && { code: dto.code.trim() || null }),
+        ...(dto.description !== undefined && {
+          description: dto.description.trim() || null,
+        }),
+        ...(dto.status !== undefined && { status: dto.status }),
+      },
     });
   }
 

@@ -81,7 +81,7 @@ export class NoticesService {
         ...(priority !== undefined && { priority }),
       },
       include: NOTICE_INCLUDE,
-      orderBy: [{ isPinned: 'desc' }, { publishedAt: 'desc' }],
+      orderBy: [{ publishedAt: 'desc' }],
     });
   }
 
@@ -100,8 +100,10 @@ export class NoticesService {
         title: dto.title.trim(),
         content: dto.content.trim(),
         priority: dto.priority ?? NoticePriority.normal,
-        isPinned: dto.isPinned ?? false,
-        expiresAt: dto.expiresAt ? new Date(dto.expiresAt) : null,
+        category: dto.category?.trim() || 'General',
+        publishStatus: dto.publishStatus ?? 'published',
+        attachmentUrl: dto.attachmentUrl ?? null,
+        attachmentName: dto.attachmentName?.trim() || null,
       },
       include: NOTICE_INCLUDE,
     });
@@ -131,9 +133,17 @@ export class NoticesService {
         ...(dto.title !== undefined && { title: dto.title.trim() }),
         ...(dto.content !== undefined && { content: dto.content.trim() }),
         ...(dto.priority !== undefined && { priority: dto.priority }),
-        ...(dto.isPinned !== undefined && { isPinned: dto.isPinned }),
-        ...(dto.expiresAt !== undefined && {
-          expiresAt: dto.expiresAt ? new Date(dto.expiresAt) : null,
+        ...(dto.category !== undefined && {
+          category: dto.category?.trim() || 'General',
+        }),
+        ...(dto.publishStatus !== undefined && {
+          publishStatus: dto.publishStatus,
+        }),
+        ...(dto.attachmentUrl !== undefined && {
+          attachmentUrl: dto.attachmentUrl || null,
+        }),
+        ...(dto.attachmentName !== undefined && {
+          attachmentName: dto.attachmentName?.trim() || null,
         }),
       },
       include: NOTICE_INCLUDE,

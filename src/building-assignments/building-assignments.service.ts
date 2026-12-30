@@ -98,20 +98,6 @@ export class BuildingAssignmentsService {
   }
 
   async create(user: AuthUserPayload, dto: CreateBuildingAssignmentDto) {
-    const building = await this.prisma.building.findUnique({
-      where: { id: dto.buildingId },
-    });
-
-    if (!building) {
-      throw new NotFoundException(`Building #${dto.buildingId} not found.`);
-    }
-
-    if (user.role !== 'super_admin' && building.societyId !== user.societyId) {
-      throw new ForbiddenException(
-        'You are only allowed to assign managers within your assigned society.',
-      );
-    }
-
     const targetUser = await this.prisma.user.findUnique({
       where: { id: dto.userId },
       select: { id: true, societyId: true, status: true },
@@ -121,22 +107,61 @@ export class BuildingAssignmentsService {
       throw new NotFoundException(`User #${dto.userId} not found.`);
     }
 
-    if (targetUser.societyId !== building.societyId) {
-      throw new BadRequestException(
-        `User #${dto.userId} does not belong to society #${building.societyId}.`,
-      );
+    let societyId: number;
+    let buildingId: number | null = null;
+
+    if (dto.buildingId !== undefined && dto.buildingId !== null) {
+      const building = await this.prisma.building.findUnique({
+        where: { id: dto.buildingId },
+      });
+
+      if (!building) {
+        throw new NotFoundException(`Building #${dto.buildingId} not found.`);
+      }
+
+      if (user.role !== 'super_admin' && building.societyId !== user.societyId) {
+        throw new ForbiddenException(
+          'You are only allowed to assign managers within your assigned society.',
+        );
+      }
+
+      if (targetUser.societyId !== building.societyId) {
+        throw new BadRequestException(
+          `User #${dto.userId} does not belong to society #${building.societyId}.`,
+        );
+      }
+
+      societyId = building.societyId;
+      buildingId = building.id;
+    } else {
+      if (!targetUser.societyId) {
+        throw new BadRequestException(
+          `User #${dto.userId} is not assigned to a society.`,
+        );
+      }
+      if (user.role !== 'super_admin' && targetUser.societyId !== user.societyId) {
+        throw new ForbiddenException(
+          'You are only allowed to assign managers within your assigned society.',
+        );
+      }
+      if (dto.wingId !== undefined && dto.wingId !== null) {
+        throw new BadRequestException(
+          'Cannot assign a wing without selecting a building.',
+        );
+      }
+      societyId = targetUser.societyId;
     }
 
-    if (dto.wingId !== undefined && dto.wingId !== null) {
-      await this.validateWingInBuilding(dto.wingId, building.id);
+    if (dto.wingId !== undefined && dto.wingId !== null && buildingId !== null) {
+      await this.validateWingInBuilding(dto.wingId, buildingId);
     }
 
     return this.prisma.buildingAssignment.create({
       data: {
-        societyId: building.societyId,
+        societyId,
         userId: dto.userId,
-        buildingId: building.id,
-        wingId: dto.wingId ?? null,
+        buildingId,
+        wingId: buildingId !== null ? (dto.wingId ?? null) : null,
         designation: dto.designation?.trim() || null,
         status: 'active',
       },
@@ -166,14 +191,45 @@ export class BuildingAssignmentsService {
       );
     }
 
-    if (dto.wingId !== undefined && dto.wingId !== null) {
-      await this.validateWingInBuilding(dto.wingId, assignment.buildingId);
+    const nextBuildingId =
+      dto.buildingId !== undefined ? dto.buildingId : assignment.buildingId;
+
+    if (dto.buildingId !== undefined && dto.buildingId !== null) {
+      const building = await this.prisma.building.findUnique({
+        where: { id: dto.buildingId },
+      });
+      if (!building || building.societyId !== assignment.societyId) {
+        throw new BadRequestException(
+          `Building #${dto.buildingId} does not belong to society #${assignment.societyId}.`,
+        );
+      }
+    }
+
+    const nextWingId =
+      nextBuildingId === null
+        ? null
+        : dto.wingId !== undefined
+          ? dto.wingId
+          : dto.buildingId !== undefined && dto.buildingId !== assignment.buildingId
+            ? null
+            : assignment.wingId;
+
+    if (nextWingId !== null) {
+      if (nextBuildingId === null) {
+        throw new BadRequestException(
+          'Cannot assign a wing without selecting a building.',
+        );
+      }
+      await this.validateWingInBuilding(nextWingId, nextBuildingId);
     }
 
     return this.prisma.buildingAssignment.update({
       where: { id },
       data: {
-        ...(dto.wingId !== undefined && { wingId: dto.wingId }),
+        ...(dto.buildingId !== undefined && { buildingId: dto.buildingId }),
+        ...(nextWingId !== assignment.wingId || dto.wingId !== undefined
+          ? { wingId: nextWingId }
+          : {}),
         ...(dto.designation !== undefined && {
           designation: dto.designation.trim() || null,
         }),

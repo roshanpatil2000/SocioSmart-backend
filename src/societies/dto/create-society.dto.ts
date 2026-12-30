@@ -99,4 +99,10 @@ export class CreateSocietyDto {
   @IsString()
   @MaxLength(5)
   currencySymbol?: string;
+
+  @ApiPropertyOptional({
+    description: 'JSON object storing Block Chairman module view permissions.',
+  })
+  @IsOptional()
+  chairmanPermissions?: Record<string, boolean>;
 }

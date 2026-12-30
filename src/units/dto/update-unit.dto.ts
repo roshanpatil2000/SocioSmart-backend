@@ -3,6 +3,7 @@ import { UnitStatus } from '@prisma/client';
 import { Type } from 'class-transformer';
 import {
   IsEnum,
+  IsIn,
   IsInt,
   IsNumber,
   IsOptional,
@@ -49,4 +50,11 @@ export class UpdateUnitDto {
   @IsOptional()
   @IsEnum(UnitStatus)
   status?: UnitStatus;
+
+  @ApiPropertyOptional({
+    enum: ['owner_occupied', 'tenant_occupied', 'vacant'],
+  })
+  @IsOptional()
+  @IsIn(['owner_occupied', 'tenant_occupied', 'vacant'])
+  occupancyStatus?: 'owner_occupied' | 'tenant_occupied' | 'vacant';
 }

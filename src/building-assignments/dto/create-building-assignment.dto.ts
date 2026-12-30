@@ -9,11 +9,16 @@ export class CreateBuildingAssignmentDto {
   @Min(1)
   userId!: number;
 
-  @ApiProperty({ example: 1 })
+  @ApiPropertyOptional({
+    example: 1,
+    description:
+      'Optional building ID. Omit or set null to assign to the entire society.',
+  })
+  @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  buildingId!: number;
+  buildingId?: number | null;
 
   @ApiPropertyOptional({
     example: 1,
