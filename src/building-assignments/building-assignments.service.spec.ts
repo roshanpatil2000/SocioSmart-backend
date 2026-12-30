@@ -65,6 +65,11 @@ describe('BuildingAssignmentsService', () => {
   it('throws ForbiddenException when assigning in another society', async () => {
     const { prisma, service } = createMocks();
     prisma.building.findUnique.mockResolvedValue({ id: 5, societyId: 2 });
+    prisma.user.findUnique.mockResolvedValue({
+      id: 3,
+      societyId: 1,
+      status: 'active',
+    });
 
     await expect(
       service.create(societyAdmin, { userId: 3, buildingId: 5 }),
