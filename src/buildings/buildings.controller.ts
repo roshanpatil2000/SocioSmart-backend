@@ -45,6 +45,18 @@ export class BuildingsController {
     return this.buildingsService.findAll(user, societyId);
   }
 
+  @Get(':id')
+  @Roles('super_admin', 'society_admin', 'committee_member', 'block_chairman')
+  @ApiOperation({ summary: 'Get a single building/block by ID' })
+  @ApiResponse({ status: 200, description: 'Returns building details with wing/unit counts.' })
+  @ApiResponse({ status: 404, description: 'Building not found.' })
+  findOne(
+    @CurrentUser() user: AuthUserPayload,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.buildingsService.findOne(user, id);
+  }
+
   @Post()
   @Roles('super_admin', 'society_admin')
   @ApiOperation({ summary: 'Create a building/block in a society' })

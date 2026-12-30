@@ -54,6 +54,32 @@ export class BuildingsService {
     });
   }
 
+  async findOne(user: AuthUserPayload, id: number) {
+    const building = await this.prisma.building.findUnique({
+      where: { id },
+      include: {
+        society: {
+          select: { id: true, name: true, code: true },
+        },
+        _count: {
+          select: { wings: true, units: true },
+        },
+      },
+    });
+
+    if (!building) {
+      throw new NotFoundException(`Building #${id} not found.`);
+    }
+
+    if (user.role !== 'super_admin' && building.societyId !== user.societyId) {
+      throw new ForbiddenException(
+        'You are only allowed to access buildings within your assigned society.',
+      );
+    }
+
+    return building;
+  }
+
   async create(user: AuthUserPayload, dto: CreateBuildingDto) {
     const societyId = this.resolveSocietyId(user, dto.societyId);
     const name = dto.name.trim();

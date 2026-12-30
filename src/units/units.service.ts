@@ -127,7 +127,7 @@ export class UnitsService {
       }
     }
 
-    return this.prisma.unit.update({
+    const updated = await this.prisma.unit.update({
       where: { id },
       data: {
         ...(nextUnitNumber !== undefined && { unitNumber: nextUnitNumber }),
@@ -138,8 +138,26 @@ export class UnitsService {
           monthlyMaintenance: dto.monthlyMaintenance,
         }),
         ...(dto.status !== undefined && { status: dto.status }),
+        ...(dto.occupancyStatus !== undefined && {
+          occupancyStatus: dto.occupancyStatus,
+        }),
       },
     });
+
+    if (
+      dto.occupancyStatus === 'owner_occupied' ||
+      dto.occupancyStatus === 'tenant_occupied'
+    ) {
+      await this.prisma.resident.updateMany({
+        where: { unitId: id, status: 'active' },
+        data: {
+          occupancyType:
+            dto.occupancyStatus === 'tenant_occupied' ? 'tenant' : 'owner',
+        },
+      });
+    }
+
+    return updated;
   }
 
   async remove(user: AuthUserPayload, id: number) {

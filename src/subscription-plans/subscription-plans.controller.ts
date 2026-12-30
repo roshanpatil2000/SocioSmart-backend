@@ -36,6 +36,7 @@ export class SubscriptionPlansController {
   ) {}
 
   @Get()
+  @Roles('super_admin', 'society_admin', 'committee_member', 'block_chairman')
   @ApiOperation({ summary: 'List all subscription plans (Super Admin only)' })
   @ApiResponse({ status: 200, description: 'Returns plans ordered by price.' })
   findAll() {
@@ -43,6 +44,7 @@ export class SubscriptionPlansController {
   }
 
   @Get('societies')
+  @Roles('super_admin', 'society_admin', 'committee_member', 'block_chairman')
   @ApiOperation({
     summary: 'List all societies with active subscription details',
   })

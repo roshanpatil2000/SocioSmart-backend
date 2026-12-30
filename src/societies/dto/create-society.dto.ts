@@ -17,6 +17,18 @@ export class CreateSocietyDto {
   @MaxLength(150)
   name!: string;
 
+  @ApiPropertyOptional({ example: 'Green Valley Heights Co-op. Housing Society Ltd.' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  legalName?: string;
+
+  @ApiPropertyOptional({ example: '+91 98200 11111' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  securityPhone?: string;
+
   @ApiProperty({ example: 'GVH-PUN' })
   @IsString()
   @IsNotEmpty()
@@ -87,4 +99,10 @@ export class CreateSocietyDto {
   @IsString()
   @MaxLength(5)
   currencySymbol?: string;
+
+  @ApiPropertyOptional({
+    description: 'JSON object storing Block Chairman module view permissions.',
+  })
+  @IsOptional()
+  chairmanPermissions?: Record<string, boolean>;
 }
